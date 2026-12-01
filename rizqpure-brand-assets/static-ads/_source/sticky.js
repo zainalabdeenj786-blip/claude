@@ -6,7 +6,8 @@ const F = f => path.join(__dirname, 'fonts', f);
 const face = (n, f, fmt, w = 'normal') => `@font-face{font-family:'${n}';src:url(data:font/${fmt};base64,${b64(F(f))});font-weight:${w}}`;
 const FONTS = face('Mont', 'Montserrat-latin.woff2', 'woff2', '100 900') + face('Playfair', 'PlayfairDisplay%5Bwght%5D.ttf', 'ttf', '400 900') +
   face('Hand', 'ArchitectsDaughter-Regular.ttf', 'ttf') + face('Marker', 'PermanentMarker-Regular.ttf', 'ttf');
-const POUCH = 'data:image/png;base64,' + b64(path.join(__dirname, 'pouch.png'));
+// real product photo cutout (the earlier rendered pouch looked fake on a real photo)
+const POUCH = 'data:image/png;base64,' + b64(path.join(__dirname, '..', '..', 'photo-cutouts', 'photo-pouch-front-real.png'));
 const BED = 'data:image/jpeg;base64,' + b64(process.env.BED_BG);
 const NAVY = '#1A1F52', GOLD = '#C9A35E', RED = '#C8282B', NOTE = '#FBF1A9';
 const CLAIM = 'Vitamin C contributes to normal collagen formation for the normal function of skin and cartilage.';
@@ -33,8 +34,8 @@ const note = (x, y, rot, iconKey, text) => `<div class="a" style="left:${x}px;to
 const notePos = [26, 240, 442, 646, 856]; // over the reference photo's five notes
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{margin:0;padding:0;box-sizing:border-box} body{width:1080px;height:1350px;overflow:hidden;position:relative;background:url(${BED}) 0 0/1080px 1350px} .a{position:absolute}</style></head><body>
-  ${[[22, 1, 2.5, 92], [628, 1, -2.5, 96], [323, 2, 0, 86]].map(([x, z, r, y]) => `<img class="a" src="${POUCH}" style="left:${x}px;top:${y}px;height:634px;z-index:${z};transform:rotate(${r}deg);
-     filter:drop-shadow(16px 20px 18px rgba(70,60,55,.32)) drop-shadow(3px 5px 4px rgba(70,60,55,.25)) brightness(1.04) contrast(.97)">`).join('')}
+  ${[[22, 1, 1.5, 34], [652, 1, -1, 38], [328, 2, 0, 28]].map(([x, z, r, y]) => `<img class="a" src="${POUCH}" style="left:${x}px;top:${y}px;height:700px;z-index:${z};transform:rotate(${r}deg);
+     filter:drop-shadow(16px 20px 18px rgba(70,60,55,.3)) drop-shadow(3px 5px 4px rgba(70,60,55,.22)) brightness(1.06) saturate(.95)">`).join('')}
   ${[['skin', 'Supports a<br>glowy complexion'], ['hair', 'Thicker, fuller-<br>looking hair'], ['nails', 'Stronger,<br>healthier nails'], ['joints', 'Joints that keep<br>up with prayer'], ['halal', '100% halal,<br>no fillers']].map(([k, t], i) =>
     note(notePos[i], 727 + (i % 2) * 3, [-1.2, .8, -.5, 1, -.9][i], k, t)).join('')}
   <div class="a" style="left:320px;top:972px;width:440px;height:300px;transform:rotate(-1deg);background:linear-gradient(170deg,#F7EFB6,#EFE4A4);
