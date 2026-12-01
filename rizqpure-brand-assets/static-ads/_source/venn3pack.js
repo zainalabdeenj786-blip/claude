@@ -32,8 +32,8 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
     return `<div class="a m" style="left:${x - 120}px;top:${y}px;width:240px;transform:translateY(-50%);text-align:center;font-size:18px">${t}</div>`; }).join('')}
   ${pouch(CX - W(270) / 2 - 98, CY - 135 + 12, 270, 1)}${pouch(CX - W(270) / 2 + 98, CY - 135 + 12, 270, 1)}${pouch(CX - W(310) / 2, CY - 155, 310, 2)}
   <div class="a m" style="left:60px;bottom:96px;font-size:20px">HALAL COLLAGEN<br>PEPTIDES<br>+ VITAMIN C</div>
-  <div class="a m" style="left:0;right:0;bottom:118px;text-align:center;font-size:20px">NOURISHMENT,<br>MADE SIMPLE.</div>
-  <div class="a m" style="right:60px;bottom:96px;text-align:right;font-size:20px">THE<br>3 MONTH<br>BUNDLE</div>
+  <div class="a m" style="left:0;right:0;bottom:96px;text-align:center;font-size:20px">A PORTION OF<br>EVERY ORDER GOES<br>TO CHARITY</div>
+  <div class="a m" style="right:60px;bottom:96px;text-align:right;font-size:20px">HALAL<br>YOU CAN<br>TRUST</div>
   <div class="a" style="left:60px;right:60px;bottom:34px;text-align:center;font-size:17px;opacity:.75">*${CLAIM}</div>
 </body></html>`;
 
