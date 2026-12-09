@@ -1,0 +1,33 @@
+{
+  "root": "MGC",
+  "side": "long",
+  "entry": 3807.300048828125,
+  "stop": 3801.3,
+  "target": 3819.3,
+  "risk_points": 6.000049,
+  "reward_points": 11.999951,
+  "reward_risk": 2.0,
+  "risk_per_contract_usd": 60.0,
+  "flat_by": "15:55",
+  "stop_mode": "or-mid",
+  "target_mode": "2R",
+  "date": "2026-12-09",
+  "levels": {
+    "root": "MGC",
+    "date": "2026-12-09",
+    "rth_open": "08:20",
+    "or_end": "08:35",
+    "last": 3807.800048828125,
+    "last_time": "2026-12-09 08:37",
+    "prior_high": 3826.300048828125,
+    "prior_low": 3781.300048828125,
+    "prior_close": 3783.39990234375,
+    "change_pct": 0.64,
+    "on_high": 3812.60009765625,
+    "on_low": 3760.39990234375,
+    "or_high": 3805.199951171875,
+    "or_low": 3797.5,
+    "or_mid": 3801.3499755859375,
+    "or_status": "set"
+  }
+}

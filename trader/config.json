@@ -21,5 +21,23 @@
   "allow_margin": false,
   "allow_short": false,
   "pdt_guard": false,
-  "sec_user_agent": "Your Name you@example.com"
+  "sec_user_agent": "Your Name you@example.com",
+  "futures": {
+    "broker": "ibkr",
+    "symbols": [
+      "MES",
+      "MNQ",
+      "MYM",
+      "M2K",
+      "MGC",
+      "MCL"
+    ],
+    "max_contracts": 1,
+    "allow_full_size": false,
+    "allow_short": false,
+    "slippage_ticks": 1,
+    "commission_per_side_usd": 0.0,
+    "margin_usd": {},
+    "or_minutes": 15
+  }
 }
