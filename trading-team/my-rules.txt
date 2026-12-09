@@ -5,8 +5,8 @@ After any edit, Shield re-reads this file and tells you on Telegram what changed
 == ACCOUNT ==
 Prop firm: Apex Trader Funding
 Account size: $25,000
-Account stage: ? evaluation or funded (PA)
-Platform: ? Tradovate, Rithmic or WealthCharts (check your Apex dashboard)
+Account stage: Evaluation
+Platform: Tradovate
 Mode: PAPER                      (only you can change this, by typing "go live")
 Charts and alerts: TradingView   (paid plan needed for webhooks, Essential or above)
 
@@ -14,23 +14,35 @@ Charts and alerts: TradingView   (paid plan needed for webhooks, Essential or ab
 Trailing drawdown: ? dollars     (often reported as about $1,500 on a 25K account - UNVERIFIED, use your dashboard number)
 Daily loss limit from Apex: ? dollars, or "none"
 Max contracts allowed: ?
-Automated trading allowed on this account: ? yes / no / semi-automated only - get the answer from Apex support in writing
+Automated trading allowed on this account: TradingView webhooks confirmed by trader for the evaluation. Ask Apex again in writing before moving to a funded (PA) account.
 
 == WHAT I TRADE ==
-Contracts: ? for example MES, MNQ (micros recommended while testing)
+Contracts: micros only - ? MNQ, MES or both
 Chart: 15 minute
 Style: intraday only, flat before session close
-Trading hours: ? for example 9:30 to 15:30 New York time
+Trading hours: 9:30 to 11:30 New York time   (DRAFT - confirm)
 Timezone used everywhere: America/New_York
 
-== MY SETUP (Scout looks for exactly this) ==
-Entry: ? write it like you'd tell a friend
-Stop: ?
-Take profit: ?
-Stay out when: ? for example 10 minutes either side of big news
+== MY SETUP: IFVG (inversion fair value gap), in the style taught by DodgysDD ==
+DRAFT written from public descriptions. The DodgysDD scripts are invite-only, so this is our own testable version, not a copy of his rules.
+Every number below is a starting point that Lab will test. Change any of them in plain English.
+
+Levels to watch (marked before 9:30): previous day high and low, overnight session high and low, London session high and low.
+Step 1 - Sweep: price trades beyond one of those levels (takes the liquidity).
+Step 2 - Gap: on the way, price leaves a fair value gap in the sweep's direction (3 candles where candle 1 and candle 3 don't overlap). Minimum gap size: 4 ticks.
+Step 3 - Inversion: within 10 candles of the sweep, a candle CLOSES fully through that gap the other way. That is the signal.
+   Sweep of a high + bullish gap closed through downward = SHORT.
+   Sweep of a low + bearish gap closed through upward = LONG.
+Entry: at the close of the candle that inverts the gap.
+Stop: 1 tick beyond the extreme of the sweep.
+Target: 2 times the risk (2R). Lab will also test "the opposite liquidity level" as a target and report both.
+Skip if: the stop is too wide for $125 risk on 1 micro; the stop is smaller than 8 ticks; it is outside 9:30-11:30; within 10 minutes of a major news release (CPI, jobs report, FOMC - manual list for now).
+Max trades per day: 2.
+Entry chart: ? 15 minute (as you said), or 5 minute entries with 15 minute levels (how IFVG is usually taught). Lab can test both and show you.
+Higher-timeframe bias filter: OFF to start. Lab will test it ON (trade only in the direction of the 1-hour trend) and show the difference.
 
 == RISK (Shield enforces these; the stricter of mine and Apex's always wins) ==
-Risk per trade: 0.5% = $125     (PLACEHOLDER - replace with your number)
+Risk per trade: 0.5% = $125   (confirmed by trader)
 Stop the whole day at: -3% = -$750, or Apex's daily limit if smaller
 Stop the whole day after: 3 losses in a row
 Never trade within: $300 of the Apex trailing drawdown line (buffer - your choice)
