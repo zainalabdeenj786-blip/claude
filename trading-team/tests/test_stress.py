@@ -105,9 +105,9 @@ def test_size_is_rounded_down_and_capped(make):
 
 def test_stale_feed_halts(make):
     team, inbox = make()
-    team.tick(T0 + timedelta(minutes=8))
+    team.tick(T0 + timedelta(minutes=4))
     assert team.shield.s.halted and "HALT" in inbox.msgs[-1][0]
-    assert team.on_alert(setup(now=T0 + timedelta(minutes=9)), T0 + timedelta(minutes=9)).startswith("Blocked: the bot is halted")
+    assert team.on_alert(setup(now=T0 + timedelta(minutes=5)), T0 + timedelta(minutes=5)).startswith("Blocked: the bot is halted")
 
 
 def test_stale_alert_rejected(make):
@@ -195,3 +195,14 @@ def test_journal_cannot_be_edited(make):
 def test_go_live_refused(make):
     team, _ = make()
     assert "stays in PAPER" in team.on_command("go live", T0)
+
+
+def test_option_c_rules_loaded():
+    r = load_rules(RULES)
+    assert r.feed_stale_minutes == 3
+
+
+def test_feed_not_stale_within_3_minutes(make):
+    team, _ = make()
+    team.tick(T0 + timedelta(minutes=2, seconds=30))
+    assert not team.shield.s.halted

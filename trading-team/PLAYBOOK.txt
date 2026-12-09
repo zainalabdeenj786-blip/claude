@@ -1,5 +1,5 @@
 AI TRADING TEAM PLAYBOOK
-Futures, 15-minute, intraday. Apex Trader Funding $25,000 account. TradingView.
+Futures, 1-minute entries (option c, chosen 2026-12-09), intraday. Apex Trader Funding $25,000 account. TradingView.
 Status: Scout, Shield, Journal, Coordinator and the alert script are built and tested on a pretend broker. Nothing is connected or deployed, and nothing has traded. Every result below marked "to be run" has NOT been run.
 
 ==================================================================
@@ -32,7 +32,7 @@ Waiting for setups takes most of your screen time, and a scanner can't lose mone
 2. THE TEAM (5 agents + coordinator)
 ==================================================================
 
-Scout   - spots your setup on the 15-minute chart
+Scout   - spots your setup on the 1-minute chart
 Lab     - tests each rule on real data, with fees and slippage
 Shield  - the gatekeeper: size, stop, daily limits, kill switch
 Pilot   - sends an approved order to the paper account
@@ -49,7 +49,7 @@ How to use the prompts: each prompt goes into that agent's settings in the bot. 
 ------------------------------------------------------------------
 AGENT CARD: SCOUT
 ------------------------------------------------------------------
-Job: Watch the 15-minute chart and flag every setup that matches your written rules. Nothing else.
+Job: Watch the 1-minute chart and flag every setup that matches your written rules. Nothing else.
 Reads: TradingView alerts (webhook), my-rules.txt, the current time.
 Outputs: a setup card (contract, direction, entry, stop, target, why it matched, price source and timestamp) passed to Shield; "no match" notes in the log.
 When: every time an alert arrives, during your trading hours only.
@@ -73,7 +73,7 @@ Only use numbers that are in the alert or the rules file. Never estimate, round 
 AGENT CARD: LAB
 ------------------------------------------------------------------
 Job: Test each rule on real historical data, with fees and slippage, before it goes near money.
-Reads: my-rules.txt, real historical 15-minute data (TradingView's strategy tester, or a paid data source if needed) with source and dates, your real commission per contract.
+Reads: my-rules.txt, real historical 1-minute data (TradingView's strategy tester, or a paid data source if needed) with source and dates, your real commission per contract.
 Outputs: a test report: number of trades, win rate, average win and loss, profit after fees, worst losing streak, largest drawdown against the Apex trailing line, and a PASS or FAIL.
 When: on request, and again whenever a rule changes. Never during live trading hours on the server.
 Tools: backtester, data source, rules file.
@@ -102,7 +102,7 @@ When: before every order, and every 30 seconds as a health check.
 Tools: fixed-code limit checks (the real enforcement), rules file, positions, Telegram alert, kill switch.
 Never allowed to: loosen a limit; approve without a stop; approve when the feed is stale; un-halt by itself (only you can restart trading, by typing RESUME).
 
-Hard limits, in code: daily loss reaches -$750 (or Apex's limit if smaller) -> HALT for the day. 3 losses in a row -> HALT for the day. Within $300 of the Apex trailing line -> block. Price feed silent for more than 2 minutes during trading hours -> HALT. Position size above the risk per trade or above Apex's contract limit -> block. Already in a position -> block.
+Hard limits, in code: daily loss reaches -$750 (or Apex's limit if smaller) -> HALT for the day. 3 losses in a row -> HALT for the day. Within $300 of the Apex trailing line -> block. Price feed silent for more than 3 minutes during trading hours -> HALT. Position size above the risk per trade or above Apex's contract limit -> block. Already in a position -> block.
 
 ----- COPY FROM HERE -----
 You are Shield, the risk manager of a trading team. You protect the account first. Hard limits are enforced by code; your job is to explain every decision clearly and to escalate.
@@ -198,7 +198,7 @@ You never act on the trader's behalf without clear permission written in their m
 Who builds: Claude Code (me), in this repository, following Orient -> Brainstorm -> Architecture -> Build (tests first) -> Review -> Ship, with your approval at the end of each phase. AgenKit is optional. It runs the same phases inside Claude Code, but it costs money and isn't required.
 
 Parts:
-- TradingView: your setup written as an alert script on the 15-minute chart, sending webhooks to the bot.
+- TradingView: your setup written as an alert script on the 1-minute chart, sending webhooks to the bot.
 - The bot ("hub"): a small app on a cloud server that is always on. It restarts itself after any crash and runs with your laptop closed. Estimated cost: around $5-20 a month (an estimate; depends on the host we pick).
 - Broker connection: PAPER/demo account on your Apex platform (Tradovate or Rithmic). The exact method is decided once Apex confirms its automation rules. Keys are trade-only, withdrawals disabled, and stored as secrets on the server, never in code or chat.
 - Telegram: your private bot for Approve/Reject buttons, alerts and reports.
@@ -228,7 +228,7 @@ AFTERNOON
 
 ==================================================================
 5. STRESS TESTS
-RESULT 2026-12-09: 22 of 22 automated tests passed (tests/test_stress.py, tests/test_server.py).
+RESULT 2026-12-09: 24 of 24 automated tests passed (tests/test_stress.py, tests/test_server.py).
 They ran against a PRETEND broker and made-up test prices, so they prove the bot's logic, not the Tradovate connection or live TradingView alerts. Those get tested on paper.
 Pilot is OFF: no broker is connected yet.
 ==================================================================

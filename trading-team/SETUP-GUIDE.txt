@@ -4,8 +4,8 @@ Do these in order. Never paste a key or token into a chat, including this one.
 1. TRADINGVIEW (10 min)
    - Make sure your plan is Essential or higher (free plans can't send webhooks).
    - Turn on two-factor login: Profile > Settings > Security. TradingView requires it for webhooks.
-   - Open a 5-minute MNQ1! chart. Pine Editor > paste tradingview/ifvg_scout.pine > Save > Add to chart.
-   - Do the same on a 5-minute MES1! chart.
+   - Open a 1-minute MNQ1! chart. Pine Editor > paste tradingview/ifvg_scout.pine > Save > Add to chart.
+   - Do the same on a 1-minute MES1! chart.
    - Check the marks look right on today's chart before going further. The script is UNTESTED until you've seen it run.
 
 2. TELEGRAM (5 min)

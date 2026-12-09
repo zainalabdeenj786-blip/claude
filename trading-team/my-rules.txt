@@ -18,7 +18,7 @@ Automated trading allowed on this account: TradingView webhooks confirmed by tra
 
 == WHAT I TRADE ==
 Contracts: micros only - MNQ and MES
-Chart: 5 minute entries, 15 minute and session levels (Lab also tests 1 minute)
+Chart: 1 minute entries, session levels marked before 9:30
 Style: intraday only, flat before session close
 Trading hours: 9:30 to 11:30 New York time
 Timezone used everywhere: America/New_York
@@ -38,7 +38,7 @@ Stop: 1 tick beyond the extreme of the sweep.
 Target: 2 times the risk (2R). Lab will also test "the opposite liquidity level" as a target and report both.
 Skip if: the stop is too wide for $125 risk on 1 micro; the stop is smaller than 8 ticks; it is outside 9:30-11:30; within 10 minutes of a major news release (CPI, jobs report, FOMC - manual list for now).
 Max trades per day: 2.
-Entry chart: 5 minute (the style as publicly described). Lab also tests 1 minute and shows you both.
+Entry chart: 1 minute (option c - chosen by trader on 2026-12-09 after Lab report #2). Stop stays 1 tick past the sweep.
 Higher-timeframe bias filter: OFF to start. Lab will test it ON (trade only in the direction of the 1-hour trend) and show the difference.
 
 == RISK (Shield enforces these; the stricter of mine and Apex's always wins) ==
@@ -48,7 +48,7 @@ Stop the whole day after: 3 losses in a row
 Never trade within: $300 of the Apex trailing drawdown line (buffer - your choice)
 Max open positions: 1
 My max contracts per trade: 5 micros   (my own cap, on top of Apex's limit)
-Halt if no price update for: 7 minutes during trading hours   (TradingView sends one update per 5-minute candle)
+Halt if no price update for: 3 minutes during trading hours   (TradingView sends one update per 1-minute candle)
 Every order must have a stop attached: yes
 Flatten everything by: 15:45 New York time   (DRAFT - change if you like)
 

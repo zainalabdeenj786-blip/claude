@@ -1,7 +1,7 @@
 //@version=6
 // IFVG Lab (backtest version of IFVG Scout) - our own testable version of the IFVG idea, in the style publicly described for DodgysDD.
 // Not his code: his scripts are invite-only. Rules come from my-rules.txt.
-// UNTESTED until it has run on your TradingView chart. Use on a 5-minute MNQ1! or MES1! chart.
+// UNTESTED until it has run on your TradingView chart. Use on a 1-minute MNQ1! or MES1! chart (option c).
 // Same detection logic as ifvg_scout.pine, plus simulated orders for TradingView's Strategy Tester.
 // Costs: commission is a PLACEHOLDER of $1.00 per contract per side - change it in Settings > Properties to your real Tradovate/Apex fee.
 // Slippage: 1 tick per fill. Orders fill at the next candle's open (you need time to tap Approve).

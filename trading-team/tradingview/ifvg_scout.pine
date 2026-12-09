@@ -1,7 +1,7 @@
 //@version=6
 // IFVG Scout - our own testable version of the IFVG idea, in the style publicly described for DodgysDD.
 // Not his code: his scripts are invite-only. Rules come from my-rules.txt.
-// UNTESTED until it has run on your TradingView chart. Use on a 5-minute MNQ1! or MES1! chart.
+// UNTESTED until it has run on your TradingView chart. Use on a 1-minute MNQ1! or MES1! chart (option c).
 // Sends two kinds of webhook messages: "setup" (a possible trade) and "heartbeat" (one per candle, so the bot knows the feed is alive).
 indicator("IFVG Scout", overlay = true, max_labels_count = 200)
 
