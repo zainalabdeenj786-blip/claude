@@ -63,6 +63,30 @@ block (see `config.example.json` here):
 
 Never invent a margin figure. Ask the user to read it from their broker.
 
+### Prop firm accounts (Apex and similar) traded from TradingView
+
+Set `"broker": "tradingview"` and a `prop` block; margin is then ignored:
+
+| key | meaning |
+| --- | --- |
+| `firm` | name shown in messages, e.g. "Apex" |
+| `account_size_usd` | the account size, for reference |
+| `drawdown_left_usd` | **required**: dollars between the current balance and the firm's drawdown limit. The user updates it from their dashboard; it moves as the trailing drawdown trails |
+| `max_contracts_firm` | the firm's contract limit for this account, in the contract being traded (micros) |
+| `daily_loss_limit_usd` | the firm's daily loss limit, if the account has one |
+| `close_by` | the firm's time to be flat (New York); `flat_by` must be earlier |
+
+Risk BLOCKs when today's risk would breach the drawdown left, the daily
+limit or the contract limit, and notes a single trade that risks over half
+of the drawdown left. Prop rules change often: ask the user for the current
+numbers from their firm's dashboard, never assume them.
+
+The TradingView ticket lists the order panel steps: the dated symbol
+(MESZ2026), side, Market, quantity, Take profit and Stop loss as prices,
+and the expected stop-loss dollars. The user places it in TradingView;
+there is no order API, so Claude never sends it. After they place it, ask
+for the fill and run `ticket result --status placed --fill-price P`.
+
 ## The method
 
 - Opening range: the first `or_minutes` from each contract's regular open

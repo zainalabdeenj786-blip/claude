@@ -306,5 +306,45 @@ class TestRiskTicket(Base):
         self.assertEqual(r, [])
 
 
+class TestPropTradingView(Base):
+    def prepare(self, prop, stop="points:8"):
+        self.write_cfg(prop=prop, broker="tradingview", margin_usd={}, max_contracts=5)
+        self.run_cli("check", "MES", "--now", "2026-12-09 10:05", "--offline", self.off)
+        self.run_cli("plan", "--stop", stop, "--target", "2R")
+        return self.run_cli("size")
+
+    def test_needs_drawdown(self):
+        self.prepare({"firm": "Apex", "drawdown_left_usd": None})
+        code, out = self.run_cli("risk", "--now", "2026-12-09 10:05", "--offline", self.off)
+        self.assertEqual(code, 1)
+        self.assertIn("drawdown left is unknown", out)
+        self.assertNotIn("margin", out)
+
+    def test_pass_and_tradingview_ticket(self):
+        self.prepare({"firm": "Apex", "drawdown_left_usd": 2500, "max_contracts_firm": 10})
+        code, out = self.run_cli("risk", "--now", "2026-12-09 10:05", "--offline", self.off)
+        self.assertEqual(code, 0, out)
+        code, out = self.run_cli("ticket", "show", "--now", "2026-12-09 10:05")
+        self.assertIn("MESZ2026", out)
+        self.assertIn("Buy, Market, Quantity 1", out)
+        self.assertIn("Take profit, price 7238.00 (about 64 ticks)", out)
+        self.assertIn("Stop loss, price 7214.00 (about 32 ticks)", out)
+
+    def test_drawdown_breach_blocks(self):
+        self.prepare({"firm": "Apex", "drawdown_left_usd": 40})
+        code, out = self.run_cli("risk", "--now", "2026-12-09 10:05", "--offline", self.off)
+        self.assertIn("breach your Apex drawdown", out)
+
+    def test_firm_cap_sizes(self):
+        self.prepare({"firm": "Apex", "drawdown_left_usd": 2500, "max_contracts_firm": 2}, stop="points:2")
+        o = F.Store(self.dir).read("orders.json")["orders"][0]
+        self.assertEqual((o["qty"], o["decided_by"]), (2, "firm contract limit"))
+
+    def test_daily_limit_prop(self):
+        self.prepare({"firm": "Apex", "drawdown_left_usd": 2500, "daily_loss_limit_usd": 30})
+        code, out = self.run_cli("risk", "--now", "2026-12-09 10:05", "--offline", self.off)
+        self.assertIn("Apex daily loss limit", out)
+
+
 if __name__ == "__main__":
     unittest.main()

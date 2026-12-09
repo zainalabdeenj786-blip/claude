@@ -23,7 +23,7 @@
   "pdt_guard": false,
   "sec_user_agent": "Your Name you@example.com",
   "futures": {
-    "broker": "ibkr",
+    "broker": "tradingview",
     "symbols": [
       "MES",
       "MNQ",
@@ -38,6 +38,14 @@
     "slippage_ticks": 1,
     "commission_per_side_usd": 0.0,
     "margin_usd": {},
-    "or_minutes": 15
+    "or_minutes": 15,
+    "prop": {
+      "firm": "Apex",
+      "account_size_usd": null,
+      "drawdown_left_usd": null,
+      "max_contracts_firm": null,
+      "daily_loss_limit_usd": null,
+      "close_by": null
+    }
   }
 }

@@ -72,7 +72,7 @@ DEFAULTS = {
 FUT_DEFAULTS = {
     "broker": "ibkr", "symbols": ["MES", "MNQ", "MYM", "M2K", "MGC", "MCL"], "max_contracts": 1,
     "allow_full_size": False, "allow_short": False, "slippage_ticks": 1, "commission_per_side_usd": 0.0,
-    "margin_usd": {}, "or_minutes": 15,
+    "margin_usd": {}, "or_minutes": 15, "prop": None,
 }
 
 YES_WORDS = ("yes", "y")
@@ -398,10 +398,13 @@ def size(plan, cfg):
     per = plan["risk_points"] * mult + slip + fees
     max_loss = float(cfg["max_loss_per_trade_usd"])
     limits = {"max loss": int(max_loss // per), "contract cap": int(fut["max_contracts"])}
-    margin = (fut.get("margin_usd") or {}).get(root)
+    prop = fut.get("prop")
+    margin = None if prop else (fut.get("margin_usd") or {}).get(root)
     avail = float(cfg["budget"]) * (1 - float(cfg["cash_buffer_pct"]) / 100)
     if margin:
         limits["margin"] = int(avail // float(margin))
+    if prop and prop.get("max_contracts_firm"):
+        limits["firm contract limit"] = int(prop["max_contracts_firm"])
     qty = min(limits.values())
     by = min(limits, key=lambda k: limits[k])
     if qty < 1:
@@ -526,9 +529,36 @@ def risk_check(order, cfg, store, now, latest=None):
         reasons.append("no new entries after %s" % cfg["no_entries_after"])
     if now >= at(d, cfg["flat_by"]):
         reasons.append("past your flat-by time %s" % cfg["flat_by"])
-    margin = (fut.get("margin_usd") or {}).get(root)
+    prop = fut.get("prop")
+    if prop:
+        firm = prop.get("firm", "prop firm")
+        left = prop.get("drawdown_left_usd")
+        if left is None:
+            reasons.append("drawdown left is unknown: put the distance to your %s drawdown limit in "
+                           "futures.prop.drawdown_left_usd in trader/config.json" % firm)
+        elif committed + loss > float(left) + 1e-9:
+            reasons.append("today's risk %s would breach your %s drawdown (%s left): the account could fail" % (
+                money(committed + loss), firm, money(float(left))))
+        elif loss > 0.5 * float(left):
+            notes.append("this one trade risks %s of the %s drawdown you have left" % (
+                money(loss), money(float(left))))
+        cap = prop.get("max_contracts_firm")
+        if cap is not None and qty > int(cap):
+            reasons.append("%d contracts is over your %s account limit of %s" % (qty, firm, cap))
+        dll = prop.get("daily_loss_limit_usd")
+        if dll is not None and committed + loss > float(dll) + 1e-9:
+            reasons.append("today's risk %s would pass your %s daily loss limit %s" % (
+                money(committed + loss), firm, money(float(dll))))
+        close_by = prop.get("close_by")
+        if close_by and hhmm(cfg["flat_by"]) > hhmm(close_by):
+            reasons.append("your flat-by %s is after %s's close-by time %s" % (cfg["flat_by"], firm, close_by))
+        margin = None
+    else:
+        margin = (fut.get("margin_usd") or {}).get(root)
     avail = float(cfg["budget"]) * (1 - float(cfg["cash_buffer_pct"]) / 100)
-    if not margin:
+    if prop:
+        pass
+    elif not margin:
         reasons.append("margin for %s is unknown: put your broker's intraday margin in "
                        "futures.margin_usd.%s in trader/config.json" % (root, root))
     elif float(margin) * qty > avail:
@@ -568,6 +598,36 @@ def ticket_text(i, n, o, status):
     else:
         lines.append("  closes your open %s position" % root)
     lines.append("  " + status)
+    return "\n".join(lines)
+
+
+def tv_symbol(o):
+    """TradingView's name for the contract: MESZ2026 for a dated contract, MGC1! for the front month."""
+    r = o.get("roll")
+    if r:
+        return "%s%s%s" % (o["root"], r["contract"][len(o["root"])], r["expires"][:4])
+    return "%s1!" % o["root"]
+
+
+def tradingview_text(o):
+    root, tick = o["root"], SPECS[o["root"]][3]
+    sym = tv_symbol(o)
+    lines = ["  In TradingView (you place it, connected to your account):",
+             "    1. Open the chart for %s%s" % (sym, "" if sym.endswith("1!") else
+                                                     " (or %s1!, but order on the dated contract)" % root),
+             "    2. Order panel: %s, Market, Quantity %d" % ("Buy" if o["action"] == "BUY" else "Sell", o["qty"])]
+    if not o.get("closes"):
+        sl_t = int(round(abs(o["entry_ref"] - o["stop_loss"]) / tick))
+        tp_t = int(round(abs(o["take_profit"] - o["entry_ref"]) / tick))
+        lines += ["    3. Tick Take profit, price %s (about %d ticks)" % (fmt(o["take_profit"], root), tp_t),
+                  "    4. Tick Stop loss, price %s (about %d ticks). Use the PRICE, not ticks: the fill moves the "
+                  "tick distance" % (fmt(o["stop_loss"], root), sl_t),
+                  "    5. Check the panel's stop-loss dollar figure is near %s, then place it" % money(
+                      o["max_loss_usd"]),
+                  "    6. Close it by %s New York if neither has filled" % o["flat_by"]]
+    else:
+        lines.append("    3. Or use Flatten / Close position on %s in the account panel" % sym)
+    lines.append("  Then tell me the fill price so I can record it.")
     return "\n".join(lines)
 
 
@@ -693,7 +753,7 @@ def cmd_size(a, store, cfg):
     print("%s %d %s, stop %s, target %s; max loss %s, at target +%s" % (
         o["action"], o["qty"], o["contract"], fmt(o["stop_loss"], o["root"]), fmt(o["take_profit"], o["root"]),
         money(o["max_loss_usd"]), money(o["reward_usd"])))
-    if not o.get("margin_usd"):
+    if not o.get("margin_usd") and not cfg["futures"].get("prop"):
         print("note: margin for %s is not in your config; risk will block until it is" % o["root"])
     if not a.no_write:
         store.write("orders.json", {"orders": [o]})
@@ -764,6 +824,9 @@ def cmd_ticket(a, store, cfg):
         for i, o in enumerate(orders, 1):
             st, _ = order_status(o, store, day)
             print(ticket_text(i, len(orders), o, st))
+            if o.get("broker") == "tradingview":
+                print(tradingview_text(o))
+                continue
             print("  fields for the broker: %s" % json.dumps({k: o.get(k) for k in (
                 "contract", "exchange", "action", "qty", "type", "tif", "stop_loss", "take_profit") if
                 o.get(k) is not None}))
