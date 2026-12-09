@@ -1,0 +1,50 @@
+MY TRADING RULES - the one file the whole team reads
+Edit anything here in plain English. Lines that start with "?" are still waiting for your answer.
+After any edit, Shield re-reads this file and tells you on Telegram what changed. Nothing starts trading because of an edit.
+
+== ACCOUNT ==
+Prop firm: Apex Trader Funding
+Account size: $25,000
+Account stage: ? evaluation or funded (PA)
+Platform: ? Tradovate, Rithmic or WealthCharts (check your Apex dashboard)
+Mode: PAPER                      (only you can change this, by typing "go live")
+Charts and alerts: TradingView   (paid plan needed for webhooks, Essential or above)
+
+== APEX RULES (copy these exactly from your Apex dashboard) ==
+Trailing drawdown: ? dollars     (often reported as about $1,500 on a 25K account - UNVERIFIED, use your dashboard number)
+Daily loss limit from Apex: ? dollars, or "none"
+Max contracts allowed: ?
+Automated trading allowed on this account: ? yes / no / semi-automated only - get the answer from Apex support in writing
+
+== WHAT I TRADE ==
+Contracts: ? for example MES, MNQ (micros recommended while testing)
+Chart: 15 minute
+Style: intraday only, flat before session close
+Trading hours: ? for example 9:30 to 15:30 New York time
+Timezone used everywhere: America/New_York
+
+== MY SETUP (Scout looks for exactly this) ==
+Entry: ? write it like you'd tell a friend
+Stop: ?
+Take profit: ?
+Stay out when: ? for example 10 minutes either side of big news
+
+== RISK (Shield enforces these; the stricter of mine and Apex's always wins) ==
+Risk per trade: 0.5% = $125     (PLACEHOLDER - replace with your number)
+Stop the whole day at: -3% = -$750, or Apex's daily limit if smaller
+Stop the whole day after: 3 losses in a row
+Never trade within: $300 of the Apex trailing drawdown line (buffer - your choice)
+Max open positions: 1
+Every order must have a stop attached: yes
+Flatten everything by: ? for example 15 minutes before session close
+
+== PERMISSIONS ==
+Every trade needs my approval tap on Telegram: yes
+A setup I don't answer within: 2 minutes is skipped, never taken
+Standing permission for paper trades without a tap: no   (only I can change this, by typing it to the coordinator)
+Real money: NO until I type "go live"
+
+== MESSAGES ==
+Channel: Telegram
+Daily report time: 17:00 New York time
+Weekly review: Sunday 18:00 New York time

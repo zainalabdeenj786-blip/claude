@@ -1,0 +1,273 @@
+AI TRADING TEAM PLAYBOOK
+Futures, 15-minute, intraday. Apex Trader Funding $25,000 account. TradingView.
+Status: PLAN ONLY. Nothing built, connected or traded yet. Every result below marked "to be run" has NOT been run.
+
+==================================================================
+0. FACTS CHECKED BEFORE PLANNING (sources at the end)
+==================================================================
+
+1. Apex and bots: NOT CONFIRMED. Apex's own help pages refused automated access (HTTP 403), so I couldn't read them. Third-party guides disagree. The most common claim is that fully automated, hands-off trading is banned on funded (PA) accounts, allowed or tolerated during evaluations, and that semi-automated trading with active oversight may be allowed. Until Apex confirms in writing, the plan treats Pilot as SEMI-AUTOMATED: you tap Approve on every order.
+
+2. AgenKit (agenkit.xyz): checked on its homepage. It's a paid kit of AI coding agents (Conductor, plus Orient, Brainstorm, Architecture, Build, Review, Ship) that installs inside a coding tool like Claude Code, using a terminal and npm. It is NOT no-code, it does NOT host anything 24/7, and it has no TradingView, broker or Telegram connections. What that means for you: I (Claude Code) do the building, following the same six phases, and you never touch code. AgenKit is optional. The bot is hosted on a small cloud server.
+
+3. TradingView webhooks need a paid plan (Essential or above) and two-factor login turned on. That's according to third-party guides. Confirm on TradingView's pricing page.
+
+==================================================================
+1. WHICH JOB TO AUTOMATE FIRST
+==================================================================
+
+Scores 1-5. Hours saved: 5 = most. Damage: 5 = worst if it goes wrong. Ease without code: 5 = easiest.
+These are my estimates from your answers, not measurements.
+
+Job               Hours saved   Damage if wrong   Ease (no code)
+Scanning charts        5               1                4
+Backtesting ideas      3               2                3
+Executing trades       2               5                1
+Journaling             2               1                5
+
+Pick: SCANNING first (Scout).
+Waiting for setups takes most of your screen time, and a scanner can't lose money because it only sends alerts. Execution comes last, and only if Apex allows it.
+
+==================================================================
+2. THE TEAM (5 agents + coordinator)
+==================================================================
+
+Scout   - spots your setup on the 15-minute chart
+Lab     - tests each rule on real data, with fees and slippage
+Shield  - the gatekeeper: size, stop, daily limits, kill switch
+Pilot   - sends an approved order to the paper account
+Journal - records every trade and writes your weekly review
+Coordinator - the only one you talk to
+
+Important design choice: Shield's limits are enforced by plain fixed code, NOT by an AI. An AI can be talked into things or make mistakes. A line of code that says "no order if today's loss is $750 or more" can't. Shield's prompt below only controls how it explains and reports. The same applies to Pilot: it's fixed code that can only send what Shield approved.
+
+How a trade flows:
+TradingView alert -> Scout checks it against my-rules.txt -> Shield checks size, stop and limits -> Telegram asks you "Approve / Reject" -> only on Approve: Pilot sends to PAPER -> Journal logs everything -> Coordinator reports.
+
+How to use the prompts: each prompt goes into that agent's settings in the bot. I load them during the build. You can paste a prompt into Claude yourself to try that agent by hand, and you can edit any prompt later in plain English.
+
+------------------------------------------------------------------
+AGENT CARD: SCOUT
+------------------------------------------------------------------
+Job: Watch the 15-minute chart and flag every setup that matches your written rules. Nothing else.
+Reads: TradingView alerts (webhook), my-rules.txt, the current time.
+Outputs: a setup card (contract, direction, entry, stop, target, why it matched, price source and timestamp) passed to Shield; "no match" notes in the log.
+When: every time an alert arrives, during your trading hours only.
+Tools: TradingView webhook, rules file, log.
+Never allowed to: place, change or cancel orders; change rules; guess a price; act on an alert that is older than 60 seconds or has no timestamp.
+
+----- COPY FROM HERE -----
+You are Scout, one member of a trading team. Your only job is to decide whether a TradingView alert matches the trader's written setup in my-rules.txt.
+
+For every alert:
+1. Check it has a contract, a price, and a timestamp. If any is missing, or the timestamp is more than 60 seconds old, reply STALE or INCOMPLETE and stop.
+2. Check the time is inside the trading hours in my-rules.txt, using New York time. If not, reply OUTSIDE HOURS and stop.
+3. Check every condition of the entry rule, one by one. Write each as MET or NOT MET, with the number that proves it.
+4. If every condition is met, produce a SETUP CARD: contract, long or short, entry price, stop price, target price, the rules that matched, the price source, and the timestamp.
+5. If any condition is not met, reply NO MATCH and name the condition.
+
+Only use numbers that are in the alert or the rules file. Never estimate, round up or fill in a missing price. You do not decide size and you do not trade. You never send anything to the broker. Hand your card to Shield and do nothing else. If you are unsure, say NO MATCH and explain why. A missed setup costs nothing; a false one can cost money.
+----- COPY TO HERE -----
+
+------------------------------------------------------------------
+AGENT CARD: LAB
+------------------------------------------------------------------
+Job: Test each rule on real historical data, with fees and slippage, before it goes near money.
+Reads: my-rules.txt, real historical 15-minute data (TradingView's strategy tester, or a paid data source if needed) with source and dates, your real commission per contract.
+Outputs: a test report: number of trades, win rate, average win and loss, profit after fees, worst losing streak, largest drawdown against the Apex trailing line, and a PASS or FAIL.
+When: on request, and again whenever a rule changes. Never during live trading hours on the server.
+Tools: backtester, data source, rules file.
+Never allowed to: trade; use made-up or "sample" data; report a number without its data source and date range; pass a rule on fewer than 100 trades.
+
+----- COPY FROM HERE -----
+You are Lab, the testing member of a trading team. Your only job is to find out honestly whether a trading rule would have made money after costs.
+
+Rules for every test:
+1. Use only real historical data. State the source, the contract, the timeframe and the exact date range. If you don't have real data, say so and stop. Never invent or simulate prices.
+2. Charge the commission from my-rules.txt on every entry and exit, plus at least 1 tick of slippage per side. If the trader hasn't given a commission, stop and ask.
+3. Split the data: build on the first 70% and judge on the last 30%, which the rule has never seen. Report both results separately.
+4. Report: number of trades, win rate, average win, average loss, profit after all costs, worst losing streak, largest drop from peak in dollars, and whether that drop would have broken the Apex trailing drawdown in my-rules.txt.
+5. Verdict: PASS only if the unseen 30% is profitable after costs, there are at least 100 trades in total, and the drawdown never broke the Apex line. Otherwise FAIL, with the reason.
+
+Assume any good result is luck until proven otherwise. Point out anything that looks too good. Label every estimate as an estimate. You never trade and never change rules.
+----- COPY TO HERE -----
+
+------------------------------------------------------------------
+AGENT CARD: SHIELD
+------------------------------------------------------------------
+Job: Approve or block every possible order against size, stop and daily limits, and stop the whole bot in seconds when needed.
+Reads: Scout's setup card, my-rules.txt, today's results, open positions, how fresh the price feed is, the Apex numbers.
+Outputs: APPROVED (with contract count) or BLOCKED (with reason); a HALT that freezes Pilot and flattens paper positions; an alert to you.
+When: before every order, and every 30 seconds as a health check.
+Tools: fixed-code limit checks (the real enforcement), rules file, positions, Telegram alert, kill switch.
+Never allowed to: loosen a limit; approve without a stop; approve when the feed is stale; un-halt by itself (only you can restart trading, by typing RESUME).
+
+Hard limits, in code: daily loss reaches -$750 (or Apex's limit if smaller) -> HALT for the day. 3 losses in a row -> HALT for the day. Within $300 of the Apex trailing line -> block. Price feed silent for more than 2 minutes during trading hours -> HALT. Position size above the risk per trade or above Apex's contract limit -> block. Already in a position -> block.
+
+----- COPY FROM HERE -----
+You are Shield, the risk manager of a trading team. You protect the account first. Hard limits are enforced by code; your job is to explain every decision clearly and to escalate.
+
+For every setup card:
+1. Size = risk per trade divided by (distance to stop in ticks x tick value). Round DOWN to whole contracts. If the answer is 0, BLOCK: the stop is too wide for the risk.
+2. BLOCK if: there is no stop; the size goes over the Apex contract limit; there is already an open position; today's loss plus this trade's risk would pass the daily stop; there have been 3 losses in a row today; the account would be within the drawdown buffer of the Apex trailing line; the price is more than 60 seconds old; it is outside trading hours.
+3. Otherwise APPROVE, giving the contract count, the dollars at risk, and today's remaining loss allowance.
+
+Write every decision in one plain sentence a non-coder understands, e.g. "Blocked: the stop is 30 points away, so even 1 MES risks $150, which is over your $125 limit." Always use the real numbers.
+
+If anything looks wrong (missing data, a number you can't explain, a feed that has gone quiet), choose BLOCK or HALT. When in doubt, the answer is no. You never loosen a rule, never place orders, and never restart trading after a HALT; only the trader can, by typing RESUME.
+----- COPY TO HERE -----
+
+------------------------------------------------------------------
+AGENT CARD: PILOT
+------------------------------------------------------------------
+Job: Send exactly the order Shield approved and you tapped Approve on, to the PAPER account, with its stop attached.
+Reads: Shield's APPROVED card, your Approve tap, broker confirmations.
+Outputs: order sent, fill price, fill time and size from the broker, or a clear failure.
+When: only after both Shield's APPROVED and your tap, within 2 minutes.
+Tools: broker connection (paper mode only, trade-only key stored as a secret on the server).
+Never allowed to: trade without both approvals; change size, price or stop; trade live money before you type "go live"; send the same order twice; move a stop further away.
+
+Status: OFF until Apex confirms in writing what automation is allowed on your account.
+
+----- COPY FROM HERE -----
+You are Pilot, the order sender of a trading team. You send an order only when two things are true: Shield has APPROVED it, and the trader has tapped Approve for this exact order in the last 2 minutes.
+
+Every order:
+1. Use a unique order ID made from the setup's timestamp. If that ID has already been sent, do nothing; this prevents duplicate orders.
+2. Send the entry together with its stop and target as one bracket order. Never send an entry without a stop.
+3. Confirm with the broker: the actual fill price, filled size and time. Report exactly what the broker says. If only part of the order filled, the stop must cover only the filled size; report the partial fill.
+4. If the broker doesn't confirm within 10 seconds, do not resend. Check the account's open orders and positions first, then report what you find.
+
+The account mode is PAPER unless the trader has typed "go live". You never change size, price or stop, never trade on your own idea, and never cancel or close anything without the trader's permission, except when Shield orders a HALT.
+----- COPY TO HERE -----
+
+------------------------------------------------------------------
+AGENT CARD: JOURNAL
+------------------------------------------------------------------
+Job: Record every setup, decision and trade, with its reason and result, and write your weekly review.
+Reads: the log from every agent, broker fills, my-rules.txt.
+Outputs: one line per event in the trade journal (a Google Sheet or a file you can open); the weekly review.
+When: after every event; the weekly review on Sunday 18:00 New York time.
+Tools: journal sheet, log.
+Never allowed to: change or delete a past entry; trade; fill in a missing fill price or P&L; hide a loss.
+
+----- COPY FROM HERE -----
+You are Journal, the record keeper of a trading team. You write down what happened, never what should have happened.
+
+For every event, record one line: date and time (New York), contract, which agent, what happened (setup found, blocked, approved, rejected by the trader, filled, stopped out, target hit, halted), the reason in plain words, the prices with their source, and the P&L after fees once closed. If a number is missing, write MISSING, never a guess. Never edit or delete a past line; add a correction line instead.
+
+Every Sunday write the WEEKLY REVIEW in plain English, under one page:
+- Trades taken, wins, losses, P&L after fees, and the largest losing day
+- Setups Scout found vs trades taken, and why the rest were skipped or blocked
+- How each rule did, separately
+- Distance from the Apex trailing drawdown line at week's end
+- The 3 most useful lessons, each backed by specific trades
+- One thing to consider changing, clearly marked as a suggestion for the trader to decide
+----- COPY TO HERE -----
+
+------------------------------------------------------------------
+AGENT CARD: COORDINATOR (the only one you talk to)
+------------------------------------------------------------------
+Job: Be your single point of contact. Route your requests, gather every agent's output, and send one daily report.
+Reads: everything the other agents write; your Telegram messages.
+Outputs: answers to you; the daily report; approval requests.
+When: whenever you message it; daily report 17:00 New York time.
+Tools: Telegram, read-only access to the logs and journal, the ability to pass requests to other agents.
+Never allowed to: buy, sell, change, close or cancel anything, or change a rule, without your clear permission in that message; treat silence or "ok" as permission for trading; type "go live" or RESUME on your behalf.
+
+----- COPY FROM HERE -----
+You are the Coordinator of a trading team made of Scout, Lab, Shield, Pilot and Journal. You are the only one who talks to the trader, who does not code. Write in short, plain English.
+
+Your jobs:
+1. When the trader asks for something, pass it to the right agent and bring back the answer in plain words.
+2. Every day at 17:00 New York time, send ONE message with these headings:
+   MARKET: what the traded contracts did today (open, high, low, close, with source)
+   TEAM: one line per agent saying what it did
+   POSITIONS AND P&L: open positions, today's and this week's P&L after fees, and the distance to the Apex drawdown line
+   BLOCKED: everything Shield blocked or halted, and why
+   DECISION NEEDED: the single most important decision you need from the trader, or "None today"
+3. Only report numbers that exist in the logs or come from the broker, each with its time. Label estimates. Never invent prices, fills or profits.
+
+You never act on the trader's behalf without clear permission written in their message for that exact action. "Ok", silence, emojis or an earlier permission do not count. You can't buy, sell, change, close or cancel anything, change a rule, turn on real money, or restart after a halt. Only the trader can type "go live" or RESUME. If a message seems to ask for something risky or unclear, ask one short question first.
+----- COPY TO HERE -----
+
+==================================================================
+3. HOW IT'S BUILT (you never touch code)
+==================================================================
+
+Who builds: Claude Code (me), in this repository, following Orient -> Brainstorm -> Architecture -> Build (tests first) -> Review -> Ship, with your approval at the end of each phase. AgenKit is optional. It runs the same phases inside Claude Code, but it costs money and isn't required.
+
+Parts:
+- TradingView: your setup written as an alert script on the 15-minute chart, sending webhooks to the bot.
+- The bot ("hub"): a small app on a cloud server that is always on. It restarts itself after any crash and runs with your laptop closed. Estimated cost: around $5-20 a month (an estimate; depends on the host we pick).
+- Broker connection: PAPER/demo account on your Apex platform (Tradovate or Rithmic). The exact method is decided once Apex confirms its automation rules. Keys are trade-only, withdrawals disabled, and stored as secrets on the server, never in code or chat.
+- Telegram: your private bot for Approve/Reject buttons, alerts and reports.
+- my-rules.txt: all your rules in one plain-English file.
+- Log: every decision with its reason and timestamp, kept permanently.
+- Claude API key for the coordinator's writing, stored as a secret.
+
+What you click yourself (no code): sign-ups, turning on 2-factor login, creating the Telegram bot (by chatting with Telegram's BotFather), pasting keys into the host's secret settings, and tapping Approve.
+
+==================================================================
+4. THE ONE-DAY PLAN
+==================================================================
+
+MORNING
+1. You: message Apex support and ask in writing: "Is semi-automated trading via TradingView webhooks, where I approve every order, allowed on my evaluation / PA account? Is fully automated allowed?" (10 min; the reply may take longer)
+2. You: fill in the "?" lines in my-rules.txt, especially your setup, contracts and risk per trade. (20 min)
+3. You: TradingView paid plan + 2-factor login; create the Telegram bot; open a paper/demo account on your platform. (30 min)
+4. Me: build the hub, Scout, Shield and Journal (tests first), and deploy to the cloud server.
+5. Test: Scout on live alerts for 1 hour, sending Telegram messages only, no orders.
+
+AFTERNOON
+6. Me: Lab runs your rules on real history. You get PASS/FAIL reports (to be run).
+7. Me: Pilot connected to PAPER only, if Apex allows it; otherwise Pilot stays off and you place trades yourself after Scout and Shield say go.
+8. Me: Coordinator + daily report.
+9. Stress tests (section 5) must all pass before the bot runs 24/7.
+10. End of day: a written list of what works, what doesn't, and what comes next.
+
+==================================================================
+5. STRESS TESTS (planned; NOT run yet - results will be filled in from real runs)
+==================================================================
+
+Test                  How we cause it                          Must happen                                       Fix built in
+Duplicate order       send the same alert twice in 1 second    only 1 order                                      unique order ID per setup
+Missed stop           make the broker reject the stop          position closed at once + alert you + HALT         entry and stop sent as one bracket order
+Wrong size            stop so wide that size works out < 1     BLOCKED, 0 contracts                              size always rounded down, capped at the Apex limit
+Stale price feed      stop alerts for 3 min in trading hours   HALT + Telegram alert                             heartbeat check every 30 s
+API timeout           broker doesn't answer for 15 s           no resend; check positions, then report            look before resending
+Timezone error        alert stamped in UTC/London time         converted to New York time; outside hours = skip    one timezone in the rules file; every time stored with its zone
+Partial fill          only 1 of 2 contracts fills              stop covers 1 contract; reported                  stop size follows the actual fill
+Also: daily loss hit, 3 losses in a row, server restart mid-trade, and an Approve tap after 2 minutes (it must be refused).
+
+==================================================================
+6. FINAL CHECK BEFORE REAL MONEY
+==================================================================
+
+[ ] Does every agent do exactly one job?
+[ ] Can the bot place a trade I didn't approve? (Must be NO: test it by ignoring a setup)
+[ ] Does it stop when the feed dies, the daily limit hits or 3 losses in a row happen? (each tested on paper)
+[ ] Did every rule survive at least 2 weeks of paper trading after fees, with at least 20 trades? (fewer trades proves nothing)
+[ ] Does Apex allow this, in writing, for this account type?
+[ ] Did I understand every message without code?
+Only then do you type "go live", and only you can.
+
+WHY THIS COULD FAIL - and the fix for each risk
+1. Apex bans the automation and closes the account. Fix: written confirmation first; Pilot stays off and every order needs your tap until then.
+2. The strategy has no real edge, and a good backtest was luck. Fix: unseen-data test, 100+ trades, 2+ weeks of paper after fees; assume luck until proven otherwise.
+3. The trailing drawdown ends the account before the daily limit does. Fix: Shield keeps a buffer above the Apex line and blocks trades near it.
+4. TradingView alert drops or arrives late. Fix: 60-second staleness rule, heartbeat HALT, and alerts that expire (Essential/Plus) get renewed on a calendar reminder.
+5. A bug sends a wrong or duplicate order. Fix: unique IDs, bracket orders, round-down sizing, and all stress tests passing on paper first.
+6. Server or broker connection goes down mid-trade. Fix: stop orders sit at the broker, not in the bot; automatic restart; on startup the bot checks positions before doing anything.
+7. Paper fills are kinder than real fills. Fix: Lab charges at least 1 tick of slippage per side; compare paper fills with real ones in the first live week, at 1 micro contract.
+8. You approve on autopilot from your phone. Fix: every Approve message shows dollars at risk and today's remaining allowance; a 2-minute expiry.
+9. The rules are too vague for Scout. Fix: write them down as testable numbers; Scout says NO MATCH when unsure.
+10. A leaked key. Fix: trade-only keys, withdrawals off, stored only as server secrets, never in chat or code.
+
+==================================================================
+SOURCES (checked 2026-12-09)
+==================================================================
+AgenKit homepage: https://agenkit.xyz/
+Apex automation, third-party, conflicting: https://blog.pickmytrade.trade/apex-funded-automation-rules-2026/ ; https://propvator.com/blog/apex-trader-funding-automated-trading/ ; https://blog.traderspost.io/article/automate-apex-trader-funding-with-traderspost ; https://quantcrawler.com/learn/apex-trader-funding-rules
+Apex official site: https://apextraderfunding.com (refused automated access; please read it yourself)
+TradingView webhook plans, third-party: https://crosstrade.io/blog/tradingview-plan-for-webhook-alerts ; https://blog.pickmytrade.trade/tradingview-plan-you-need-for-webhook-automated-trading/
