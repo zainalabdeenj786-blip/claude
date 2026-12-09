@@ -1,6 +1,6 @@
 AI TRADING TEAM PLAYBOOK
 Futures, 15-minute, intraday. Apex Trader Funding $25,000 account. TradingView.
-Status: PLAN ONLY. Nothing built, connected or traded yet. Every result below marked "to be run" has NOT been run.
+Status: Scout, Shield, Journal, Coordinator and the alert script are built and tested on a pretend broker. Nothing is connected or deployed, and nothing has traded. Every result below marked "to be run" has NOT been run.
 
 ==================================================================
 0. FACTS CHECKED BEFORE PLANNING (sources at the end)
@@ -227,7 +227,10 @@ AFTERNOON
 10. End of day: a written list of what works, what doesn't, and what comes next.
 
 ==================================================================
-5. STRESS TESTS (planned; NOT run yet - results will be filled in from real runs)
+5. STRESS TESTS
+RESULT 2026-12-09: 22 of 22 automated tests passed (tests/test_stress.py, tests/test_server.py).
+They ran against a PRETEND broker and made-up test prices, so they prove the bot's logic, not the Tradovate connection or live TradingView alerts. Those get tested on paper.
+Pilot is OFF: no broker is connected yet.
 ==================================================================
 
 Test                  How we cause it                          Must happen                                       Fix built in

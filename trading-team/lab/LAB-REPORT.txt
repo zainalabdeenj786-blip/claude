@@ -1,0 +1,36 @@
+LAB REPORT #1 - IFVG draft rules, first pass
+Run: 2026-12-09. Verdict: FAIL - NOT ENOUGH TRADES TO JUDGE. Nothing here proves the strategy works or doesn't.
+
+DATA
+Source: Yahoo Finance, continuous front-month MNQ=F and MES=F (free, delayed, roll gaps possible; a paid CME data source would be better for a final verdict).
+Fetched: 2026-12-09 ~15:45 UTC. Files: lab/data/*.json (kept locally, not uploaded).
+5-minute: 2026-09-30 to 2026-12-09 (about 10 weeks). 1-minute: 2026-11-11 to 2026-12-09 (about 4 weeks).
+
+RULES TESTED
+Exactly the draft in my-rules.txt: 9:30-11:30 New York, sweep of previous day / overnight / London high or low, 4-tick gap, inversion within 10 candles, stop 1 tick past the sweep, 2R target, 8-tick minimum stop, 2 signals a day, $125 risk, max 5 micros, flatten 15:45.
+Costs: $1.00 per contract per side commission (PLACEHOLDER - replace with your real fee), 1 tick slippage on entries and stops, entry at the next candle's open, and stop assumed first when a candle hits both.
+
+RESULTS (P&L after costs, real data, but tiny samples)
+                Signals  Trades  Win rate  Avg win   Avg loss   Net      Worst drop  Losing streak
+MNQ 5-minute      30        2     100%     $219.00      -       +$438.00    $0.00        0
+MES 5-minute      20       10      20%      $80.50   -$102.44   -$658.50  $658.50        5
+MNQ 1-minute      18        2     100%     $186.00      -       +$372.00    $0.00        0
+MES 1-minute      19       14      57%     $182.81    -$93.17   +$903.50  $118.25        1
+
+Last 30% only ("judge" part, which the rules never saw):
+MNQ 5m: 1 trade +$233.00 | MES 5m: 3 trades -$321.75 | MNQ 1m: 1 trade +$175.00 | MES 1m: 5 trades +$271.75
+
+WHAT THIS MEANS
+1. Far too few trades. The pass bar is 100+. The biggest sample is 14 trades. Any of these numbers could be luck, good or bad. Do not read MES 1-minute's +$903.50 as an edge.
+2. The 5-minute and 1-minute results for MES point in opposite directions. That is what noise looks like.
+3. BIG FINDING - MNQ stops are too wide for $125. With MNQ near 26,870, a stop just past the 5-minute sweep costs $100 to $870 per micro contract. 28 of 30 MNQ 5-minute signals were skipped because even 1 micro would risk more than $125. On MES, 10 of 20 were skipped for the same reason.
+4. Choices to discuss (your call, not mine):
+   a) Keep $125 and accept that most MNQ setups get skipped (MES fits better).
+   b) Put the stop just past the inverted gap instead of past the sweep. Tighter stops, more trades, but stopped out more often. Lab can test it.
+   c) Use 1-minute entries, where sweeps and stops are smaller.
+   d) Raise risk per trade. Not recommended on an evaluation with a trailing drawdown.
+
+NEXT
+- Get more history: TradingView's Strategy Tester with tradingview/ifvg_lab_backtest.pine on your paid plan reaches further back, or buy a CME data set.
+- Test option (b) and the 1-hour trend filter.
+- Paper trade for at least 2 weeks whatever the backtest says.

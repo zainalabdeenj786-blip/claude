@@ -1,0 +1,37 @@
+SETUP GUIDE - what you click (no code)
+Do these in order. Never paste a key or token into a chat, including this one.
+
+1. TRADINGVIEW (10 min)
+   - Make sure your plan is Essential or higher (free plans can't send webhooks).
+   - Turn on two-factor login: Profile > Settings > Security. TradingView requires it for webhooks.
+   - Open a 5-minute MNQ1! chart. Pine Editor > paste tradingview/ifvg_scout.pine > Save > Add to chart.
+   - Do the same on a 5-minute MES1! chart.
+   - Check the marks look right on today's chart before going further. The script is UNTESTED until you've seen it run.
+
+2. TELEGRAM (5 min)
+   - In Telegram, message @BotFather, send /newbot, and follow the steps. It gives you a TOKEN. Keep it private.
+
+3. CLOUD SERVER (20 min, I'll guide you live)
+   - Pick a host that runs a Docker app with a permanent disk and automatic restart (for example Railway, Render or Fly.io; around $5-20 a month, an estimate).
+   - Connect it to this GitHub repository, folder trading-team.
+   - In the host's SECRET / environment settings (not in any file), add:
+       WEBHOOK_SECRET      = a long random password (the host or a password manager can make one)
+       TELEGRAM_BOT_TOKEN  = the token from BotFather
+       PUBLIC_URL          = the web address the host gives your app
+       DATA_DIR            = /data   (and attach a permanent disk at /data)
+   - Set the restart policy to "always" or "on failure".
+   - Deploy. Then message your bot anything on Telegram. It replies with your chat id.
+     Add it as TELEGRAM_CHAT_ID and redeploy. From then on the bot ignores everyone but you.
+
+4. CONNECT THE ALERTS (5 min per chart)
+   - On each chart: Alerts > Create > Condition "IFVG Scout" > "Any alert() function call".
+   - Notifications > Webhook URL = PUBLIC_URL + /tv/ + WEBHOOK_SECRET
+   - Expiration: Essential/Plus alerts expire (about 2 months, according to third-party guides). Put a calendar reminder to renew them.
+
+5. CHECK IT WORKS
+   - Within a few minutes in market hours, Telegram should be quiet, but STATUS shows "Last price update" with a recent time.
+   - Commands: STATUS, REPORT, HALT, RESUME.
+
+LATER (not today)
+   - Tradovate PAPER (demo) connection for Pilot: needs API access from Tradovate. Until then Pilot is OFF and you place approved trades yourself.
+   - Real money: only after the final checklist, and only when you type "go live".

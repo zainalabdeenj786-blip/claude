@@ -1,0 +1,145 @@
+//@version=6
+// IFVG Scout - our own testable version of the IFVG idea, in the style publicly described for DodgysDD.
+// Not his code: his scripts are invite-only. Rules come from my-rules.txt.
+// UNTESTED until it has run on your TradingView chart. Use on a 5-minute MNQ1! or MES1! chart.
+// Sends two kinds of webhook messages: "setup" (a possible trade) and "heartbeat" (one per candle, so the bot knows the feed is alive).
+indicator("IFVG Scout", overlay = true, max_labels_count = 200)
+
+minGapTicks   = input.int(4, "Smallest gap (ticks)", minval = 1)
+maxBarsAfter  = input.int(10, "Inversion must come within this many candles of the sweep", minval = 1)
+minStopTicks  = input.int(8, "Smallest allowed stop (ticks)", minval = 1)
+rr            = input.float(2.0, "Target (times risk)", minval = 0.5)
+maxPerDay     = input.int(2, "Max signals per day", minval = 1)
+tradeSess     = input.session("0930-1130", "Trading window (New York time)")
+onSess        = input.session("1800-0930", "Overnight session (New York time)")
+lonSess       = input.session("0300-0800", "London session (New York time)")
+
+TZ   = "America/New_York"
+tick = syminfo.mintick
+
+inWin = not na(time(timeframe.period, tradeSess, TZ))
+inON  = not na(time(timeframe.period, onSess, TZ))
+inLon = not na(time(timeframe.period, lonSess, TZ))
+
+// Previous day high/low (no repainting: yesterday's finished bar)
+pdh = request.security(syminfo.tickerid, "D", high[1], lookahead = barmerge.lookahead_on)
+pdl = request.security(syminfo.tickerid, "D", low[1],  lookahead = barmerge.lookahead_on)
+
+// Overnight and London highs/lows
+var float onH = na
+var float onL = na
+var float lonH = na
+var float lonL = na
+if inON and not inON[1]
+    onH := high
+    onL := low
+else if inON
+    onH := math.max(onH, high)
+    onL := math.min(onL, low)
+if inLon and not inLon[1]
+    lonH := high
+    lonL := low
+else if inLon
+    lonH := math.max(lonH, high)
+    lonL := math.min(lonL, low)
+
+// Daily state, reset when the trading window opens
+var int   signalsToday = 0
+var bool usedPDH = false
+var bool usedONH = false
+var bool usedLonH = false
+var bool usedPDL = false
+var bool usedONL = false
+var bool usedLonL = false
+var bool  shortArmed = false
+var int   shortSweepBar = na
+var float shortExtreme = na
+var string shortLevel = ""
+var bool  longArmed = false
+var int   longSweepBar = na
+var float longExtreme = na
+var string longLevel = ""
+var float bullGapBot = na
+var int   bullGapBar = na
+var float bearGapTop = na
+var int   bearGapBar = na
+
+if inWin and not inWin[1]
+    signalsToday := 0
+    usedPDH := false, usedONH := false, usedLonH := false
+    usedPDL := false, usedONL := false, usedLonL := false
+    shortArmed := false, longArmed := false
+    bullGapBot := na, bearGapTop := na
+
+// Fair value gaps (3 candles where candle 1 and candle 3 don't overlap)
+if low > high[2] and (low - high[2]) >= minGapTicks * tick
+    bullGapBot := high[2]
+    bullGapBar := bar_index
+if high < low[2] and (low[2] - high) >= minGapTicks * tick
+    bearGapTop := low[2]
+    bearGapBar := bar_index
+
+// Sweeps
+if inWin
+    string swHi = ""
+    if not usedPDH and high > pdh
+        swHi := "previous day high", usedPDH := true
+    else if not usedONH and not na(onH) and high > onH
+        swHi := "overnight high", usedONH := true
+    else if not usedLonH and not na(lonH) and high > lonH
+        swHi := "London high", usedLonH := true
+    if swHi != "" and not shortArmed
+        shortArmed := true, shortSweepBar := bar_index, shortExtreme := high, shortLevel := swHi
+    string swLo = ""
+    if not usedPDL and low < pdl
+        swLo := "previous day low", usedPDL := true
+    else if not usedONL and not na(onL) and low < onL
+        swLo := "overnight low", usedONL := true
+    else if not usedLonL and not na(lonL) and low < lonL
+        swLo := "London low", usedLonL := true
+    if swLo != "" and not longArmed
+        longArmed := true, longSweepBar := bar_index, longExtreme := low, longLevel := swLo
+
+if shortArmed
+    shortExtreme := math.max(shortExtreme, high)
+    if bar_index - shortSweepBar > maxBarsAfter
+        shortArmed := false
+if longArmed
+    longExtreme := math.min(longExtreme, low)
+    if bar_index - longSweepBar > maxBarsAfter
+        longArmed := false
+
+// Inversion = a candle closes fully through the gap the other way
+bool shortSig = false
+bool longSig = false
+float sigStop = na
+float sigTarget = na
+string sigLevel = ""
+if inWin and signalsToday < maxPerDay
+    if shortArmed and not na(bullGapBot) and bullGapBar >= shortSweepBar - maxBarsAfter and close < bullGapBot
+        float stp = shortExtreme + tick
+        if (stp - close) / tick >= minStopTicks
+            shortSig := true, sigStop := stp, sigTarget := close - rr * (stp - close), sigLevel := shortLevel
+        shortArmed := false, bullGapBot := na
+    if not shortSig and longArmed and not na(bearGapTop) and bearGapBar >= longSweepBar - maxBarsAfter and close > bearGapTop
+        float stp = longExtreme - tick
+        if (close - stp) / tick >= minStopTicks
+            longSig := true, sigStop := stp, sigTarget := close + rr * (close - stp), sigLevel := longLevel
+        longArmed := false, bearGapTop := na
+if shortSig or longSig
+    signalsToday += 1
+
+// Chart marks
+plot(pdh, "Prev day high", color.gray, style = plot.style_stepline)
+plot(pdl, "Prev day low",  color.gray, style = plot.style_stepline)
+plot(onH, "Overnight high", color.blue, style = plot.style_stepline)
+plot(onL, "Overnight low",  color.blue, style = plot.style_stepline)
+plotshape(shortSig, "Short setup", shape.triangledown, location.abovebar, color.red, size = size.small)
+plotshape(longSig,  "Long setup",  shape.triangleup,   location.belowbar, color.green, size = size.small)
+
+// Webhook messages (create ONE alert: condition "Any alert() function call", webhook URL from the bot)
+f(x) => str.tostring(x, format.mintick)
+ms = str.tostring(time_close, "#")
+if shortSig or longSig
+    alert('{"type":"setup","symbol":"' + syminfo.root + '","side":"' + (shortSig ? "short" : "long") + '","entry":' + f(close) + ',"stop":' + f(sigStop) + ',"target":' + f(sigTarget) + ',"level":"' + sigLevel + '","bar_close_ms":' + ms + '}', alert.freq_once_per_bar_close)
+alert('{"type":"heartbeat","symbol":"' + syminfo.root + '","open":' + f(open) + ',"high":' + f(high) + ',"low":' + f(low) + ',"close":' + f(close) + ',"bar_close_ms":' + ms + '}', alert.freq_once_per_bar_close)

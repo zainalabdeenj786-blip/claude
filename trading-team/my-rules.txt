@@ -11,16 +11,16 @@ Mode: PAPER                      (only you can change this, by typing "go live")
 Charts and alerts: TradingView   (paid plan needed for webhooks, Essential or above)
 
 == APEX RULES (copy these exactly from your Apex dashboard) ==
-Trailing drawdown: ? dollars     (often reported as about $1,500 on a 25K account - UNVERIFIED, use your dashboard number)
-Daily loss limit from Apex: ? dollars, or "none"
-Max contracts allowed: ?
+Trailing drawdown: $1,500   ASSUMED - third-party figure, not checked. Replace with your dashboard number.
+Daily loss limit from Apex: none   ASSUMED - replace with your dashboard number if Apex shows one.
+Max contracts allowed by Apex: ?   (until filled in, my own cap below applies)
 Automated trading allowed on this account: TradingView webhooks confirmed by trader for the evaluation. Ask Apex again in writing before moving to a funded (PA) account.
 
 == WHAT I TRADE ==
-Contracts: micros only - ? MNQ, MES or both
-Chart: 15 minute
+Contracts: micros only - MNQ and MES
+Chart: 5 minute entries, 15 minute and session levels (Lab also tests 1 minute)
 Style: intraday only, flat before session close
-Trading hours: 9:30 to 11:30 New York time   (DRAFT - confirm)
+Trading hours: 9:30 to 11:30 New York time
 Timezone used everywhere: America/New_York
 
 == MY SETUP: IFVG (inversion fair value gap), in the style taught by DodgysDD ==
@@ -38,7 +38,7 @@ Stop: 1 tick beyond the extreme of the sweep.
 Target: 2 times the risk (2R). Lab will also test "the opposite liquidity level" as a target and report both.
 Skip if: the stop is too wide for $125 risk on 1 micro; the stop is smaller than 8 ticks; it is outside 9:30-11:30; within 10 minutes of a major news release (CPI, jobs report, FOMC - manual list for now).
 Max trades per day: 2.
-Entry chart: ? 15 minute (as you said), or 5 minute entries with 15 minute levels (how IFVG is usually taught). Lab can test both and show you.
+Entry chart: 5 minute (the style as publicly described). Lab also tests 1 minute and shows you both.
 Higher-timeframe bias filter: OFF to start. Lab will test it ON (trade only in the direction of the 1-hour trend) and show the difference.
 
 == RISK (Shield enforces these; the stricter of mine and Apex's always wins) ==
@@ -47,8 +47,10 @@ Stop the whole day at: -3% = -$750, or Apex's daily limit if smaller
 Stop the whole day after: 3 losses in a row
 Never trade within: $300 of the Apex trailing drawdown line (buffer - your choice)
 Max open positions: 1
+My max contracts per trade: 5 micros   (my own cap, on top of Apex's limit)
+Halt if no price update for: 7 minutes during trading hours   (TradingView sends one update per 5-minute candle)
 Every order must have a stop attached: yes
-Flatten everything by: ? for example 15 minutes before session close
+Flatten everything by: 15:45 New York time   (DRAFT - change if you like)
 
 == PERMISSIONS ==
 Every trade needs my approval tap on Telegram: yes
@@ -60,3 +62,7 @@ Real money: NO until I type "go live"
 Channel: Telegram
 Daily report time: 17:00 New York time
 Weekly review: Sunday 18:00 New York time
+
+== NEWS TIMES (no new trades 10 minutes either side) ==
+Add one line per release, New York time, like:  2026-12-11 08:30 CPI
+Take the dates from an official economic calendar. The bot never guesses them.
