@@ -40,9 +40,9 @@
     "margin_usd": {},
     "or_minutes": 15,
     "prop": {
-      "firm": "Apex",
+      "firm": "Paper practice",
       "account_size_usd": null,
-      "drawdown_left_usd": null,
+      "drawdown_left_usd": 1000,
       "max_contracts_firm": null,
       "daily_loss_limit_usd": null,
       "close_by": null
