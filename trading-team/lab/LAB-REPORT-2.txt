@@ -1,0 +1,33 @@
+LAB REPORT #2 - options a, b, c compared
+Run: 2026-12-09. Data: Yahoo Finance MNQ=F / MES=F, real candles fetched 2026-12-09 ~15:45 UTC.
+Costs: $1.00 per contract per side (PLACEHOLDER), 1 tick slippage, entry at the next candle's open, stop assumed first if both are hit.
+Fair comparison: the SAME weeks for every option, Nov 12 to Dec 9 2026 (all the 1-minute data available).
+
+SAME 4 WEEKS, MNQ + MES together
+Option                         Trades  Win rate*  Net after costs  Worst drop**  Verdict
+a  stop past sweep, 5-min         1       0%         -$99.50         -          almost never trades
+b  stop past gap, 5-min          13      15%        -$833.50       $419.00      loses
+c  stop past sweep, 1-min        16      62%      +$1,275.50       $118.25      BEST - promising, unproven
+b+c stop past gap, 1-min         30      30%        -$416.25       $825.50      loses
+*  win rate across both contracts (MNQ 2 of 2, MES 8 of 14 for option c)
+** largest drop on a single contract, MES
+
+LONGER 10 WEEKS (5-minute only, Sep 30 to Dec 9)
+a: 12 trades, -$220.50 | b: 39 trades, -$421.50
+
+ROBUSTNESS OF OPTION c (each setting nudged; all still profitable)
+Target 1.5R +$1,422.88 | 2.5R +$929.62 | 3R +$779.00
+Gap 2 ticks +$1,176.50 | 6 ticks +$918.50 | 8 ticks +$830.00
+Inversion within 5 candles +$1,616.00 | 15 +$1,456.00 | 20 +$1,677.75
+Slippage 2 ticks +$1,244.50 | 3 ticks +$1,213.50 | Commission $2.00/side +$1,237.50
+9 of its 10 trading days were green. Without its 2 best days: +$727.75.
+Spread across all 6 levels, 9 shorts and 7 longs: not one lucky pattern.
+
+HONEST VERDICT
+Option c is the best of the three by a wide margin, and it held up when its settings were nudged. That is a good sign.
+It still FAILS the pass bar: 16 trades in 4 weeks, all in one market mood. The bar is 100+ trades across different conditions.
+Tightening the stop to the gap (b) made things worse on both timeframes: more trades, but stopped out far more often.
+
+TO PROVE OR KILL OPTION c
+1. More 1-minute history: TradingView Strategy Tester on a 1-minute chart (how far back depends on your plan) or a paid CME data set.
+2. 2+ weeks of paper trading on the bot - the real test.

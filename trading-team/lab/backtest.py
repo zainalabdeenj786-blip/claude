@@ -19,7 +19,8 @@ SPEC = {"MNQ": (0.25, 0.50), "MES": (0.25, 1.25)}
 
 P = dict(min_gap_ticks=4, max_bars_after=10, min_stop_ticks=8, rr=2.0, max_per_day=2,
          win=(time(9, 30), time(11, 30)), on=(time(18, 0), time(9, 30)), lon=(time(3, 0), time(8, 0)),
-         flatten=time(15, 45), risk=125.0, max_qty=5, commission=1.00, slip_ticks=1)
+         flatten=time(15, 45), risk=125.0, max_qty=5, commission=1.00, slip_ticks=1,
+         stop_mode="sweep")   # "sweep": 1 tick past the sweep extreme; "gap": 1 tick past the far side of the inverted gap
 
 
 def in_sess(t: time, s: tuple[time, time]) -> bool:
@@ -91,13 +92,13 @@ def run(symbol: str, bars: list, p=P) -> tuple[list[Trade], int]:
         if f_lon and not prev_in["lon"]: lonH, lonL = h, l
         elif f_lon: lonH, lonL = max(lonH, h), min(lonL, l)
         if f_win and not prev_in["win"]:
-            st = dict(n=0, used=set(), sA=False, lA=False, bullBot=None, bearTop=None, bullBar=None, bearBar=None)
+            st = dict(n=0, used=set(), sA=False, lA=False, bullBot=None, bearTop=None, bullBar=None, bearBar=None, bullTop=None, bearBot=None)
         hist.append((h, l))
         # --- gaps (candles i-2, i-1, i)
         if st and i >= 2:
             h2, l2 = hist[-3]
-            if l > h2 and (l - h2) >= p["min_gap_ticks"] * tick: st["bullBot"], st["bullBar"] = h2, i
-            if h < l2 and (l2 - h) >= p["min_gap_ticks"] * tick: st["bearTop"], st["bearBar"] = l2, i
+            if l > h2 and (l - h2) >= p["min_gap_ticks"] * tick: st["bullBot"], st["bullTop"], st["bullBar"] = h2, l, i
+            if h < l2 and (l2 - h) >= p["min_gap_ticks"] * tick: st["bearTop"], st["bearBot"], st["bearBar"] = l2, h, i
         if f_win and st:
             for name, lvl in (("previous day high", pdh), ("overnight high", onH), ("London high", lonH)):
                 if name not in st["used"] and lvl is not None and h > lvl:
@@ -118,12 +119,12 @@ def run(symbol: str, bars: list, p=P) -> tuple[list[Trade], int]:
         sig = None
         if f_win and st and st["n"] < p["max_per_day"]:
             if st["sA"] and st["bullBot"] is not None and st["bullBar"] >= st["sBar"] - p["max_bars_after"] and c < st["bullBot"]:
-                stp = st["sExt"] + tick
+                stp = (st["bullTop"] if p["stop_mode"] == "gap" else st["sExt"]) + tick
                 if (stp - c) / tick >= p["min_stop_ticks"]:
                     sig = ("short", stp, c - p["rr"] * (stp - c), st["sLvl"])
                 st["sA"], st["bullBot"] = False, None
             if sig is None and st["lA"] and st["bearTop"] is not None and st["bearBar"] >= st["lBar"] - p["max_bars_after"] and c > st["bearTop"]:
-                stp = st["lExt"] - tick
+                stp = (st["bearBot"] if p["stop_mode"] == "gap" else st["lExt"]) - tick
                 if (c - stp) / tick >= p["min_stop_ticks"]:
                     sig = ("long", stp, c + p["rr"] * (c - stp), st["lLvl"])
                 st["lA"], st["bearTop"] = False, None
