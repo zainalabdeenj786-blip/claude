@@ -1,11 +1,11 @@
 {
-  "budget": 5000,
+  "budget": 25000,
   "cash_buffer_pct": 10,
   "max_position_pct": 75,
-  "max_order_usd": 4000,
+  "max_order_usd": 25000,
   "min_order_usd": 5,
-  "max_loss_per_trade_usd": 50,
-  "max_daily_loss_usd": 150,
+  "max_loss_per_trade_usd": 250,
+  "max_daily_loss_usd": 500,
   "max_trades_per_day": 3,
   "max_orders_per_day": 10,
   "min_reward_risk": 1.0,
@@ -32,7 +32,7 @@
       "MGC",
       "MCL"
     ],
-    "max_contracts": 1,
+    "max_contracts": 10,
     "allow_full_size": false,
     "allow_short": false,
     "slippage_ticks": 1,
@@ -41,7 +41,7 @@
     "or_minutes": 15,
     "prop": {
       "firm": "Paper practice",
-      "account_size_usd": null,
+      "account_size_usd": 25000,
       "drawdown_left_usd": 1000,
       "max_contracts_firm": null,
       "daily_loss_limit_usd": null,
