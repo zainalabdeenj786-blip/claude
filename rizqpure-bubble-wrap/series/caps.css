@@ -1,0 +1,6 @@
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:Inter,'Noto Color Emoji',sans-serif}
+canvas{display:block;position:absolute;inset:0}
+.cap{position:absolute;left:40px;right:40px;color:#fff;font-weight:800;text-align:center;letter-spacing:-1px;line-height:1.12;
+ -webkit-text-stroke:13px #000;paint-order:stroke fill;text-shadow:0 4px 10px rgba(0,0,0,.35);z-index:5;font-size:80px}
+.cap .e{-webkit-text-stroke:0;font-family:'Noto Color Emoji';font-weight:400}

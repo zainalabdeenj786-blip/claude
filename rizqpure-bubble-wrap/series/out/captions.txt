@@ -1,0 +1,20 @@
+01  Top: No way this actually works  |  Bottom: Let's pop some bubble wrap
+02  Top: Pop one bubble  |  Bottom: I dare you 👀
+03  Top: Sound ON for this one 🔊  |  Bottom: Pop the bubble wrap
+04  Top: Can't stop popping  |  Bottom: Try it yourself
+05  Top: Tap a bubble  |  Bottom: See what happens 👀
+06  Top: The most satisfying sound  |  Bottom: Pop pop pop 💥
+07  Top: Bet you can't pop just one  |  Bottom: Go on then
+08  Top: Stressed?  |  Bottom: Pop some bubbles
+09  Top: Every bubble sounds different  |  Bottom: Pick your favourite
+10  Top: This is weirdly satisfying  |  Bottom: Pop the wrap
+11  Top: Need a break?  |  Bottom: Pop a few bubbles
+12  Top: POV: you found bubble wrap  |  Bottom: Pop it 💥
+13  Top: Wait for the loud one  |  Bottom: Keep popping
+14  Top: Your daily dose of satisfying  |  Bottom: Pop the bubbles
+15  Top: Wanna hear something satisfying?  |  Bottom: Turn your sound up 🔊
+16  Top: Pop it before you scroll  |  Bottom: Just one 👀
+17  Top: Bubble wrap therapy  |  Bottom: Start popping
+18  Top: Found a fresh roll  |  Bottom: Let's pop it 💥
+19  Top: Don't scroll yet  |  Bottom: Pop a bubble first
+20  Top: I can't believe this works  |  Bottom: Pop and see 🤯

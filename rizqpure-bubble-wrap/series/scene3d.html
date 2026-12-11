@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="caps.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body>
+<div id="caps"></div>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from './vendor/RoomEnvironment.js';
+const C=window.CFG;
+const W=1080,H=1350;
+document.body.style.background=C.bg||'#f4f4f6';
+
+const PAL={
+ royal:{base:'#2446b8',att:'#3a5cd8',cap:'#2a4cc0',sheen:'#9fb6ff',logo:'white',op:0.93,tr:0.25},
+ navy:{base:'#1c2b72',att:'#2a3a90',cap:'#1f2f78',sheen:'#8fa2e8',logo:'white',op:0.95,tr:0.2},
+ gold:{base:'#d6a945',att:'#b98a2e',cap:'#cfa04a',sheen:'#fff1c8',logo:'navy',op:0.93,tr:0.3},
+ clear:{base:'#e6eefc',att:'#c4d4f2',cap:'#dfe7f6',sheen:'#ffffff',logo:'navy',op:0.95,tr:0.3},
+};
+
+function bubbleTile(cols){
+  const dx=64, dy=dx*Math.sqrt(3)/2, rows=cols, TH=Math.round(rows*dy), tw=cols*dx;
+  const c=document.createElement('canvas');c.width=tw;c.height=TH;
+  const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,tw,TH);
+  const r=dx*0.40;
+  for(let j=-1;j<=rows;j++)for(let i=-1;i<=cols;i++){
+    const x=i*dx+(j%2?dx/2:0), y=j*TH/rows;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    for(let k=0;k<=10;k++){const t=k/10;const h=Math.sqrt(Math.max(0,1-t*t));gr.addColorStop(t,`rgb(${h*255|0},${h*255|0},${h*255|0})`)}
+    g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  }
+  const src=g.getImageData(0,0,tw,TH).data;
+  const n=document.createElement('canvas');n.width=tw;n.height=TH;
+  const ng=n.getContext('2d');const out=ng.createImageData(tw,TH);
+  const hgt=(x,y)=>src[(((y+TH)%TH)*tw+((x+tw)%tw))*4]/255;
+  for(let y=0;y<TH;y++)for(let x=0;x<tw;x++){
+    const sx=(hgt(x+1,y)-hgt(x-1,y))*6, sy=(hgt(x,y+1)-hgt(x,y-1))*6;
+    let vx=-sx,vy=sy,vz=1;const L=Math.hypot(vx,vy,vz);
+    const o=(y*tw+x)*4;out.data[o]=(vx/L*.5+.5)*255;out.data[o+1]=(vy/L*.5+.5)*255;out.data[o+2]=(vz/L*.5+.5)*255;out.data[o+3]=255;
+  }
+  ng.putImageData(out,0,0);
+  const mk=(cv)=>{const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
+  return {disp:mk(c),norm:mk(n),aspect:TH/tw};
+}
+const logoImg=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src='assets/logo.png'});
+function logoCanvas(variant){
+  const c=document.createElement('canvas');c.width=logoImg.width;c.height=logoImg.height;const g=c.getContext('2d');
+  g.drawImage(logoImg,0,0);
+  if(variant==='navy'){const d=g.getImageData(0,0,c.width,c.height);const p=d.data;
+    for(let i=0;i<p.length;i+=4){const mx=Math.max(p[i],p[i+1],p[i+2]),mn=Math.min(p[i],p[i+1],p[i+2]);
+      if(mx>150&&mx-mn<40){p[i]=24;p[i+1]=36;p[i+2]=96;}}
+    g.putImageData(d,0,0);}
+  return c;
+}
+async function colorMap(wpx,hpx,base,logos,variant){
+  const L=logoCanvas(variant);
+  const c=document.createElement('canvas');c.width=wpx;c.height=hpx;const g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,wpx,hpx);
+  for(const [cx,cy,w,rot] of logos){const h=w*L.height/L.width;g.save();g.translate(cx*wpx,cy*hpx);g.rotate(rot||0);g.drawImage(L,-w/2,-h/2,w,h);g.restore();}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
+renderer.setSize(W,H);renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=C.exposure||1.05;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const key=new THREE.DirectionalLight(0xffffff,C.key??2.2);key.position.set(-3,6,5);scene.add(key);
+scene.add(new THREE.AmbientLight(0xffffff,0.35));
+
+const R=1.0, HGT=2.05, CORE=0.24;
+const tile=bubbleTile(8);
+const bub=0.105, tileW=8*bub, tileH=tileW*tile.aspect;
+function wrapMat(map,rx,ry,pal,opts={}){
+  const d=tile.disp.clone(),n=tile.norm.clone();[d,n].forEach(t=>{t.needsUpdate=true;t.repeat.set(rx,ry)});
+  return new THREE.MeshPhysicalMaterial(Object.assign({
+    color:0xffffff,map,roughness:0.08,metalness:0,transmission:pal.tr,thickness:0.08,ior:1.4,attenuationColor:new THREE.Color(pal.att),attenuationDistance:0.5,
+    clearcoat:1,clearcoatRoughness:0.08,normalMap:n,normalScale:new THREE.Vector2(0.9,0.9),displacementMap:d,displacementScale:0.016,
+    sheen:0.4,envMapIntensity:1.6,sheenColor:new THREE.Color(pal.sheen),transparent:true,opacity:pal.op,side:THREE.DoubleSide,iridescence:0.15},opts));
+}
+function contactShadow(x,z,s,op){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,`rgba(20,25,60,${op})`);gr.addColorStop(.55,`rgba(20,25,60,${op*.45})`);gr.addColorStop(1,'rgba(20,25,60,0)');
+  g.fillStyle=gr;g.fillRect(0,0,256,256);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,0.002,z);scene.add(m);return m;
+}
+
+async function addRoll(o){
+  const pal=PAL[o.color||'royal'];const grp=new THREE.Group();grp.position.set(o.x||0,0,o.z||0);grp.rotation.y=o.rotY||0;scene.add(grp);
+  const circ=2*Math.PI*R;
+  const logos=o.logo===false?[]:[[0.5,o.logoV??0.36,o.logoW??1040]];
+  const map=await colorMap(8192,4096,pal.base,logos,pal.logo);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(R,R,HGT,720,300,true,Math.PI,Math.PI*2),wrapMat(map,circ/tileW,HGT/tileH,pal,{opacity:Math.min(1,pal.op+0.1)}));
+  m.position.y=HGT/2;grp.add(m);
+  const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
+  g.fillStyle=pal.cap;g.fillRect(0,0,1024,1024);
+  for(let rr=512*CORE/R;rr<512;rr+=7){g.strokeStyle=`rgba(255,255,255,${0.12+Math.random()*0.25})`;g.lineWidth=1.5+Math.random()*2;g.beginPath();g.arc(512,512,rr,0,7);g.stroke();}
+  const capT=new THREE.CanvasTexture(c);capT.colorSpace=THREE.SRGBColorSpace;
+  const cap=new THREE.Mesh(new THREE.RingGeometry(CORE+0.02,R,256,1),new THREE.MeshPhysicalMaterial({map:capT,roughness:0.25,clearcoat:1,sheen:.5}));
+  const pos=cap.geometry.attributes.position,uv=cap.geometry.attributes.uv;
+  for(let i=0;i<pos.count;i++){uv.setXY(i,pos.getX(i)/(2*R)+.5,pos.getY(i)/(2*R)+.5)}
+  cap.rotation.x=-Math.PI/2;cap.position.y=HGT+0.005;grp.add(cap);
+  const kraft=new THREE.MeshStandardMaterial({color:'#b98a57',roughness:0.85,side:THREE.DoubleSide});
+  const core=new THREE.Mesh(new THREE.CylinderGeometry(CORE,CORE,HGT+0.03,96,1,true),kraft);core.position.y=HGT/2+0.003;grp.add(core);
+  const lip=new THREE.Mesh(new THREE.RingGeometry(CORE-0.025,CORE+0.02,96),new THREE.MeshStandardMaterial({color:'#c99c68',roughness:.8}));
+  lip.rotation.x=-Math.PI/2;lip.position.y=HGT+0.018;grp.add(lip);
+  const hole=new THREE.Mesh(new THREE.CircleGeometry(CORE-0.025,64),new THREE.MeshBasicMaterial({color:'#3a2715'}));
+  hole.rotation.x=-Math.PI/2;hole.position.y=HGT-0.25;grp.add(hole);
+  if(o.flap!==false){
+    const L=o.flapL||1.55, geo=new THREE.PlaneGeometry(1,1,260,180);
+    const p=geo.attributes.position, u2=geo.attributes.uv;
+    const a0=-Math.PI/2+0.06, sx=R*Math.sin(a0), sz=R*Math.cos(a0), d0=Math.PI/2, k=0.5;
+    const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)};
+    for(let i=0;i<p.count;i++){
+      const u=(p.getX(i)+.5), t=(p.getY(i)+.5), s=u*L;
+      const h=d0+k*s*(0.6+0.4*s/L);
+      let cx=sx,cz=sz;const N=60;for(let q=0;q<N;q++){const ss=(q+.5)/N*s;const hh=d0+k*ss*(0.6+0.4*ss/L);cx+=Math.cos(hh)*s/N;cz+=Math.sin(hh)*s/N;}
+      let nx=Math.sin(h), nz=-Math.cos(h); if(nx*cx+nz*cz<0){nx=-nx;nz=-nz}
+      const f=s/L, top=HGT*(1-0.42*Math.pow(f,1.3)), y=t*top, lean=0.22*Math.pow(f,1.4)*t*t;
+      const rip=0.03*Math.sin(s*5.0+t*2.5)*sm(0,0.6*L,s);
+      p.setXYZ(i,cx+nx*(lean+rip), y+0.006, cz+nz*(lean+rip));u2.setXY(i,u,t);
+    }
+    geo.computeVertexNormals();
+    const fm=await colorMap(1024,1024,pal.base,[],pal.logo);
+    grp.add(new THREE.Mesh(geo,wrapMat(fm,L/tileW,HGT/tileH,pal,{opacity:pal.op-0.1,displacementScale:0})));
+  }
+  const s1=contactShadow(0,0,2.9,0.55);s1.position.x+=grp.position.x+0.12;s1.position.z+=grp.position.z-0.05;
+  const s2=contactShadow(0,0,2.9,0.3);s2.scale.set(1.5,0.9,1);s2.position.x+=grp.position.x+0.9;s2.position.z+=grp.position.z-0.5;
+}
+
+// lying roll (axis horizontal) with sheet unrolling toward the camera across the floor
+async function addLyingRoll(o){
+  const pal=PAL[o.color||'royal'];const grp=new THREE.Group();grp.position.set(o.x||0,0,o.z||0);grp.rotation.y=o.rotY||0;scene.add(grp);
+  const r=0.75, len=2.05, circ=2*Math.PI*r;
+  const map=await colorMap(4096,2048,pal.base,[],pal.logo);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,512,200,true),wrapMat(map,circ/tileW,len/tileH,pal,{opacity:1}));
+  m.rotation.z=Math.PI/2;m.position.y=r;grp.add(m);
+  for(const sgn of [-1,1]){
+    const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=pal.cap;g.fillRect(0,0,512,512);
+    for(let rr=40;rr<256;rr+=5){g.strokeStyle=`rgba(255,255,255,${0.12+Math.random()*0.25})`;g.lineWidth=1.2+Math.random()*1.5;g.beginPath();g.arc(256,256,rr,0,7);g.stroke();}
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+    const cap=new THREE.Mesh(new THREE.RingGeometry(0.2,r,128),new THREE.MeshPhysicalMaterial({map:t,roughness:.25,clearcoat:1,side:THREE.DoubleSide}));
+    const P=cap.geometry.attributes.position,U=cap.geometry.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,P.getX(i)/(2*r)+.5,P.getY(i)/(2*r)+.5);
+    cap.rotation.y=Math.PI/2;cap.position.set(sgn*len/2,r,0);grp.add(cap);
+    const core=new THREE.Mesh(new THREE.CircleGeometry(0.2,48),new THREE.MeshStandardMaterial({color:'#b98a57',roughness:.85,side:THREE.DoubleSide}));
+    core.rotation.y=Math.PI/2;core.position.set(sgn*(len/2+0.003),r,0);grp.add(core);
+    const hole=new THREE.Mesh(new THREE.CircleGeometry(0.16,48),new THREE.MeshBasicMaterial({color:'#3a2715',side:THREE.DoubleSide}));
+    hole.rotation.y=Math.PI/2;hole.position.set(sgn*(len/2+0.006),r,0);grp.add(hole);
+  }
+  // sheet: leaves the bottom-front of the roll and lies on the floor toward the camera
+  const L=o.sheetL||3.2;const geo=new THREE.PlaneGeometry(len,L,200,300);
+  const P=geo.attributes.position;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),yy=P.getY(i);const s=(L/2-yy);
+    const lift=0.015*Math.sin(s*3+x*2)+0.02;P.setXYZ(i,x,lift,s);}
+  geo.computeVertexNormals();
+  const sm=await colorMap(2048,Math.round(2048*L/len),pal.base,(o.logos||[[0.5,0.45,560]]),pal.logo);
+  const sh=new THREE.Mesh(geo,wrapMat(sm,len/tileW,L/tileH,pal,{opacity:pal.op,displacementScale:0.012,envMapIntensity:0.25,clearcoat:0.15,roughness:0.22,iridescence:0,transmission:0,sheen:0}));
+  sh.position.set(0,0,0.0);grp.add(sh);
+  const s1=contactShadow(0,0,3.2,0.35);s1.scale.set(1,0.5,1);s1.position.set(grp.position.x,0.001,grp.position.z-0.1);
+}
+
+// flat-ish sheet filling the frame
+async function addSheet(o){
+  const pal=PAL[o.color||'royal'];
+  const w=o.w||4, h=o.h||4;
+  const geo=new THREE.PlaneGeometry(w,h,400,400);const P=geo.attributes.position;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);P.setZ(i,(o.wave??0.06)*Math.sin(x*1.3+y*0.7)+0.04*Math.sin(y*2.1));}
+  geo.computeVertexNormals();
+  const map=await colorMap(4096,Math.round(4096*h/w),pal.base,o.logos||[],pal.logo);
+  const m=new THREE.Mesh(geo,wrapMat(map,w/tileW,h/tileH,pal,{opacity:o.opacity??1,displacementScale:0.02,envMapIntensity:0.25,clearcoat:0.15,roughness:0.22,iridescence:0,transmission:0,sheen:0}));
+  m.rotation.set(...(o.rot||[-1.1,0,0]));m.position.set(...(o.pos||[0,0,0]));scene.add(m);
+}
+
+for(const it of C.items){
+  if(it.type==='roll')await addRoll(it);
+  if(it.type==='lying')await addLyingRoll(it);
+  if(it.type==='sheet')await addSheet(it);
+}
+const cam=new THREE.PerspectiveCamera(C.cam.fov,W/H,0.05,100);
+cam.position.set(...C.cam.pos);cam.lookAt(...C.cam.look);
+renderer.render(scene,cam);
+document.getElementById('caps').innerHTML=C.caps||'';
+window.DONE=true;
+</script></body></html>
