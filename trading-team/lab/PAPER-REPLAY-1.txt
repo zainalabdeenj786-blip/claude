@@ -1,0 +1,14 @@
+PAPER REPLAY #1 - option c through the real bot (2026-12-14)
+Real Yahoo 1-minute candles (MNQ=F, MES=F, fetched 2026-12-14) fed minute by minute through the actual bot:
+Scout -> Shield -> Approve tap (automatic, 10 s after the alert) -> SIMULATED paper fill -> Journal.
+Fills at the TradingView candle close + 1 tick; exits checked every candle, stop first if both touched; $1.00/side fees (PLACEHOLDER).
+
+UNSEEN DAYS (Dec 10, 11, 14 - after option c was built): 3 trades, 2 wins, +$287.00 (Lab backtest: +$292.00)
+FULL 4 WEEKS (Nov 18 - Dec 14): 15 trades, 10 wins, 5 losses, +$1,350.75. Shield blocked 3 setups (one trade at a time).
+Largest loss -$119.50. No day had 2 losses. No halts.
+
+Bugs this replay caught and fixed before any live use:
+1. Closed paper trades failed to write to the Journal (P&L reached Shield but wasn't recorded).
+2. The replay script sent setups one candle early (script bug, not the bot).
+
+This is still a REPLAY of past prices, not live paper trading. Live paper starts when TradingView alerts reach the deployed bot.

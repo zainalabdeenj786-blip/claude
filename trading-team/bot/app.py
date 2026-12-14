@@ -22,6 +22,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 
 from .journal import Journal
+from .paper import PaperBroker
 from .pilot import Pilot
 from .rules import NY, RulesError, load_rules
 from .shield import Shield
@@ -68,7 +69,10 @@ except RulesError as e:      # fail closed: no team, every webhook refused
 team = None
 if rules:
     shield = Shield(rules, DATA_DIR / "shield_state.json")
-    team = Team(rules, journal, shield, Pilot(broker=None), telegram)   # Pilot off until Tradovate paper is connected
+    broker = None
+    if os.environ.get("PILOT", "paper_sim") == "paper_sim" and rules.mode == "PAPER":
+        broker = PaperBroker(commission=rules.commission)    # simulated paper account, no broker connection
+    team = Team(rules, journal, shield, Pilot(broker=broker), telegram)
 
 app = FastAPI()
 

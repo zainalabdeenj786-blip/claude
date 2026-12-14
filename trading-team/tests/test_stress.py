@@ -206,3 +206,33 @@ def test_feed_not_stale_within_3_minutes(make):
     team, _ = make()
     team.tick(T0 + timedelta(minutes=2, seconds=30))
     assert not team.shield.s.halted
+
+
+def test_paper_account_books_trade_end_to_end(make):
+    from bot.paper import PaperBroker
+    team, inbox = make(PaperBroker())
+    ms = lambda t: int(t.timestamp() * 1000)
+    hb = lambda t, o, h, l, c: {"type": "heartbeat", "symbol": "MNQ", "open": o, "high": h, "low": l, "close": c, "bar_close_ms": ms(t)}
+    team.on_alert(hb(T0, 21000, 21001, 20999, 21000.0), T0)
+    a = setup(); team.on_alert(a, T0)
+    msg = team.on_decision(f"MNQ-short-{a['bar_close_ms']}", True, T0 + timedelta(seconds=5))
+    assert "SIMULATED" in msg
+    t1 = T0 + timedelta(minutes=1)
+    team.on_alert(hb(t1, 21000, 21001, 20975, 20990), t1)          # low 20975 reaches target 20980
+    closed = [e for e in team.journal.events() if e["event"] == "closed"]
+    assert len(closed) == 1 and closed[0]["details"]["why"] == "target"
+    # entry 21000 - 1 tick = 20999.75; target 20980 -> 79 ticks x $0.50 x 5 contracts - $10 fees
+    assert closed[0]["details"]["pnl"] == round(79 * 0.5 * 5 - 10, 2)
+    assert team.shield.s.pnl_today == closed[0]["details"]["pnl"] and not team.shield.s.open_positions
+
+
+def test_paper_stop_first_when_both_touched(make):
+    from bot.paper import PaperBroker
+    team, _ = make(PaperBroker())
+    ms = lambda t: int(t.timestamp() * 1000)
+    team.on_alert({"type": "heartbeat", "symbol": "MNQ", "open": 21000, "high": 21000, "low": 21000, "close": 21000.0, "bar_close_ms": ms(T0)}, T0)
+    a = setup(); team.on_alert(a, T0); team.on_decision(f"MNQ-short-{a['bar_close_ms']}", True, T0 + timedelta(seconds=5))
+    t1 = T0 + timedelta(minutes=1)
+    team.on_alert({"type": "heartbeat", "symbol": "MNQ", "open": 21000, "high": 21015, "low": 20970, "close": 21000, "bar_close_ms": ms(t1)}, t1)
+    c = [e for e in team.journal.events() if e["event"] == "closed"][0]["details"]
+    assert c["why"] == "stop" and c["pnl"] < 0

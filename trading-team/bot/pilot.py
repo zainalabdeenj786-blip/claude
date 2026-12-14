@@ -71,5 +71,7 @@ class Pilot:
                 fill.stop_qty = fill.filled_qty
             return PilotResult("partial", f"Partial fill: {fill.filled_qty} of {qty} at {fill.avg_price}. Stop covers {fill.filled_qty}.", fill)
         if fill.filled_qty == 0:
-            return PilotResult("not_sent", "Order not filled.", fill)
-        return PilotResult("sent", f"Filled {fill.filled_qty} at {fill.avg_price} (broker report).", fill)
+            self.sent_ids.discard(order_id)
+            return PilotResult("not_sent", "Order not filled (no live price yet).", fill)
+        label = getattr(self.broker, "label", "broker report")
+        return PilotResult("sent", f"Filled {fill.filled_qty} at {fill.avg_price} ({label}).", fill)

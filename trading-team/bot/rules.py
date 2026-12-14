@@ -48,6 +48,7 @@ class Rules:
     news_buffer_minutes: int
     news_times: list[datetime] = field(default_factory=list)
     account_size: float = 25000.0
+    commission: float = 1.0
 
     @property
     def effective_daily_stop(self) -> float:
@@ -116,6 +117,7 @@ def parse_rules(text: str) -> Rules:
         news_buffer_minutes=int(news_buf.group(1)),
         news_times=news,
         account_size=_money(_find(text, r"^Account size:\s*\$([\d,]+)", "Account size").group(1)),
+        commission=float(_find(text, r"^Commission per contract per side:\s*\$([\d.]+)", "Commission").group(1)),
     )
 
 

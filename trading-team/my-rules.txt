@@ -50,6 +50,8 @@ Max open positions: 1
 My max contracts per trade: 5 micros   (my own cap, on top of Apex's limit)
 Halt if no price update for: 3 minutes during trading hours   (TradingView sends one update per 1-minute candle)
 Every order must have a stop attached: yes
+Commission per contract per side: $1.00   PLACEHOLDER - replace with your real Tradovate/Apex fee
+Paper account: SIMULATED   (fills at the live TradingView price + 1 tick slippage; switch to Tradovate demo later)
 Flatten everything by: 15:45 New York time   (DRAFT - change if you like)
 
 == PERMISSIONS ==

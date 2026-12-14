@@ -228,9 +228,9 @@ AFTERNOON
 
 ==================================================================
 5. STRESS TESTS
-RESULT 2026-12-09: 24 of 24 automated tests passed (tests/test_stress.py, tests/test_server.py).
+RESULT 2026-12-14: 26 of 26 automated tests passed (tests/test_stress.py, tests/test_server.py).
 They ran against a PRETEND broker and made-up test prices, so they prove the bot's logic, not the Tradovate connection or live TradingView alerts. Those get tested on paper.
-Pilot is OFF: no broker is connected yet.
+Pilot runs a SIMULATED paper account (no broker): fills at the live TradingView price, labelled SIMULATED. Tradovate demo comes later.
 ==================================================================
 
 Test                  How we cause it                          Must happen                                       Fix built in

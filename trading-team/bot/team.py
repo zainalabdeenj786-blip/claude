@@ -41,6 +41,12 @@ class Team:
                 self.journal.log(now, "Scout", "price", "heartbeat", str(payload["symbol"]).upper(),
                                  open=payload.get("open"), high=payload.get("high"), low=payload.get("low"),
                                  close=payload.get("close"), bar_close=when.isoformat(), source="TradingView alert")
+                broker = self.pilot.broker
+                if broker is not None and hasattr(broker, "on_bar"):
+                    sym = str(payload["symbol"]).upper()
+                    for closed in broker.on_bar(sym, float(payload["open"]), float(payload["high"]),
+                                                float(payload["low"]), float(payload["close"]), when):
+                        self._booked(closed, now)
             except (KeyError, TypeError, ValueError):
                 self.journal.log(now, "Scout", "bad_alert", "heartbeat missing fields", raw=payload)
             return "ok"
@@ -110,9 +116,29 @@ class Team:
                 self.journal.log(now, "Coordinator", "expired", "no answer in time; skipped", p.card.symbol, order_id=oid)
                 self.notify.send(f"Skipped {p.card.symbol} {p.card.side}: no answer within {self.rules.approval_minutes} minutes.")
 
+    def _booked(self, c: dict, now: datetime) -> None:
+        """A paper position closed: book it with Shield, log it, tell the trader."""
+        label = "SIMULATED" if getattr(self.pilot.broker, "is_paper", False) else "broker"
+        halt = self.shield.closed(c["symbol"], c["pnl"], now)
+        details = {k: v for k, v in c.items() if k != "symbol"}
+        self.journal.log(now, "Pilot", "closed", f"{c['why']} ({label})", c["symbol"], **details)
+        s = self.shield.s
+        self.notify.send(f"CLOSED {c['symbol']} {c['side']} ({label}): {c['why']} at {c['exit']}. "
+                         f"P&L ${c['pnl']:,.2f} after fees. Today ${s.pnl_today:,.2f}.")
+        if halt:
+            self.journal.log(now, "Shield", "halt", halt)
+            self.notify.send(f"HALT: {halt}. No more trades today.")
+
     # ---- every 30 seconds ----------------------------------------------
     def tick(self, now: datetime) -> None:
         self.expire_old(now)
+        broker = self.pilot.broker
+        if broker is not None and hasattr(broker, "open") and broker.open:
+            t = now.astimezone(NY)
+            if t.time() >= self.rules.flatten_at:
+                for sym in {p.symbol for p in broker.open.values()}:
+                    for closed in broker.flatten(sym, now, "flatten time"):
+                        self._booked(closed, now)
         reason = self.shield.check_feed(now)
         if reason:
             self.journal.log(now, "Shield", "halt", reason)
@@ -140,7 +166,10 @@ class Team:
 
     def status(self, now: datetime) -> str:
         s = self.shield.s
-        lines = [f"Mode: {self.rules.mode}. Pilot: {'on (paper)' if self.pilot.enabled else 'off - you place trades yourself'}.",
+        pilot = "off - you place trades yourself"
+        if self.pilot.enabled:
+            pilot = "SIMULATED paper account" if hasattr(self.pilot.broker, "on_bar") else "on (broker paper)"
+        lines = [f"Mode: {self.rules.mode}. Pilot: {pilot}.",
                  f"Halted: {'YES - ' + s.halt_reason if s.halted else 'no'}.",
                  f"Today: {s.trades_today} trades, P&L ${s.pnl_today:,.2f}, {s.losses_in_row} losses in a row.",
                  f"Open: {', '.join(s.open_positions) or 'none'}.",
