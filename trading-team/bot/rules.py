@@ -49,6 +49,7 @@ class Rules:
     news_times: list[datetime] = field(default_factory=list)
     account_size: float = 25000.0
     commission: float = 1.0
+    no_trade_days: list = field(default_factory=list)
 
     @property
     def effective_daily_stop(self) -> float:
@@ -94,6 +95,8 @@ def parse_rules(text: str) -> Rules:
     for m in re.finditer(r"^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})\b", text, re.MULTILINE):
         d = datetime.strptime(m.group(1), "%Y-%m-%d")
         news.append(datetime(d.year, d.month, d.day, int(m.group(2)), int(m.group(3)), tzinfo=NY))
+    no_trade = [datetime.strptime(m.group(1), "%Y-%m-%d").date()
+                for m in re.finditer(r"^NO TRADE (\d{4}-\d{2}-\d{2})", text, re.MULTILINE)]
     return Rules(
         mode=mode,
         symbols=symbols,
@@ -116,6 +119,7 @@ def parse_rules(text: str) -> Rules:
         feed_stale_minutes=int(_find(text, r"^Halt if no price update for:\s*(\d+) minutes", "feed halt").group(1)),
         news_buffer_minutes=int(news_buf.group(1)),
         news_times=news,
+        no_trade_days=no_trade,
         account_size=_money(_find(text, r"^Account size:\s*\$([\d,]+)", "Account size").group(1)),
         commission=float(_find(text, r"^Commission per contract per side:\s*\$([\d.]+)", "Commission").group(1)),
     )

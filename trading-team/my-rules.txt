@@ -68,3 +68,8 @@ Weekly review: Sunday 18:00 New York time
 == NEWS TIMES (no new trades 10 minutes either side) ==
 Add one line per release, New York time, like:  2026-12-11 08:30 CPI
 Take the dates from an official economic calendar. The bot never guesses them.
+
+== NO-TRADE DAYS (whole day, New York date) ==
+Contract roll days: the first day the chart switches to the next contract (e.g. MES1! changes from MESZ2026 to MESH2027).
+On that day yesterday's high/low come from the old contract and today's prices from the new one, so "sweeps" are fake.
+Add one line per day, like:  NO TRADE 2026-12-14 contract roll

@@ -60,6 +60,8 @@ def check_setup(payload: dict, rules: Rules, now: datetime) -> tuple[SetupCard |
         return None, f"STALE: the alert is {int(age)} seconds old (limit {MAX_AGE_SECONDS})"
     if age < -MAX_FUTURE_SECONDS:
         return None, "STALE: the alert's time is in the future - clock or timezone problem"
+    if when.astimezone(NY).date() in rules.no_trade_days:
+        return None, "NO MATCH: no-trade day (contract roll) in my-rules.txt"
     if not in_window(rules, when):
         return None, f"OUTSIDE HOURS: {when.astimezone(NY):%H:%M} New York time"
     n = near_news(rules, when)

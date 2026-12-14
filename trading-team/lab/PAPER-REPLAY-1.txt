@@ -12,3 +12,10 @@ Bugs this replay caught and fixed before any live use:
 2. The replay script sent setups one candle early (script bug, not the bot).
 
 This is still a REPLAY of past prices, not live paper trading. Live paper starts when TradingView alerts reach the deployed bot.
+
+CORRECTION 2026-12-14 (found by comparing with the trader's TradingView screenshot)
+Yahoo's MES=F / MNQ=F switched from the December to the March contract at the Sunday Dec 13 18:00 open
+(March trades ~60 MES points higher). Dec 14 levels from the December contract were compared with March prices,
+creating a fake "sweep of yesterday's high". The Dec 14 trade (-$116.50) is NOT valid.
+Corrected: unseen days Dec 10-11: 2 trades, 2 wins, +$403.50. Full replay Nov 18 - Dec 11: 14 trades, +$1,467.25.
+Fix: my-rules.txt now has NO-TRADE DAYS for contract rolls; Scout skips them.

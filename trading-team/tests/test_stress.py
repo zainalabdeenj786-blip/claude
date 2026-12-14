@@ -236,3 +236,12 @@ def test_paper_stop_first_when_both_touched(make):
     team.on_alert({"type": "heartbeat", "symbol": "MNQ", "open": 21000, "high": 21015, "low": 20970, "close": 21000, "bar_close_ms": ms(t1)}, t1)
     c = [e for e in team.journal.events() if e["event"] == "closed"][0]["details"]
     assert c["why"] == "stop" and c["pnl"] < 0
+
+
+def test_roll_day_blocks_setups(make, tmp_path):
+    from bot.rules import parse_rules
+    text = RULES.read_text() + "\nNO TRADE 2026-12-10 contract roll\n"
+    r = parse_rules(text)
+    from bot.scout import check_setup
+    card, reason = check_setup(setup(), r, T0)
+    assert card is None and "no-trade day" in reason
