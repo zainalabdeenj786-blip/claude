@@ -1,0 +1,1526 @@
+{
+ "MGC sweep 15m target 2R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "newyork: swept yesterday low",
+    "signal_ny": "2026-10-14 08:20",
+    "entry": 4169.1,
+    "stop": 4159.549923840756,
+    "target": 4188.20015231849,
+    "qty": 1,
+    "exit": 4159.449923840755,
+    "exit_ny": "2026-10-14 08:30",
+    "why": "stop",
+    "pnl": -98.5
+   },
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.451723258999,
+    "target": 4164.497139419504,
+    "qty": 1,
+    "exit": 4127.351723258998,
+    "exit_ny": "2026-10-21 15:00",
+    "why": "stop",
+    "pnl": -126.48
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -112.49,
+  "net_after_costs": -224.98,
+  "max_drawdown": 224.98,
+  "worst_losing_streak": 2,
+  "halves": [
+   -98.5,
+   -126.48
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep 15m target 2R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.451723258999,
+    "target": 4164.497139419504,
+    "qty": 1,
+    "exit": 4127.351723258998,
+    "exit_ny": "2026-10-21 15:00",
+    "why": "stop",
+    "pnl": -126.48
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -126.48,
+  "net_after_costs": -126.48,
+  "max_drawdown": 126.48,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -126.48
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep 15m target 2R         sessions newyork": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "newyork: swept yesterday low",
+    "signal_ny": "2026-10-14 08:20",
+    "entry": 4169.1,
+    "stop": 4159.549923840756,
+    "target": 4188.20015231849,
+    "qty": 1,
+    "exit": 4159.449923840755,
+    "exit_ny": "2026-10-14 08:30",
+    "why": "stop",
+    "pnl": -98.5
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -98.5,
+  "net_after_costs": -98.5,
+  "max_drawdown": 98.5,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -98.5
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep 15m target 1R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "newyork: swept yesterday low",
+    "signal_ny": "2026-10-14 08:20",
+    "entry": 4169.1,
+    "stop": 4159.549923840756,
+    "target": 4178.650076159245,
+    "qty": 1,
+    "exit": 4159.449923840755,
+    "exit_ny": "2026-10-14 08:30",
+    "why": "stop",
+    "pnl": -98.5
+   },
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.451723258999,
+    "target": 4152.148667366002,
+    "qty": 1,
+    "exit": 4152.148667366002,
+    "exit_ny": "2026-10-21 07:30",
+    "why": "target",
+    "pnl": 121.48
+   }
+  ],
+  "win_rate": 50.0,
+  "avg_win": 121.48,
+  "avg_loss": -98.5,
+  "net_after_costs": 22.98,
+  "max_drawdown": 98.5,
+  "worst_losing_streak": 1,
+  "halves": [
+   -98.5,
+   121.48
+  ],
+  "longest_win_streak": 1
+ },
+ "MGC sweep 15m target 1R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.451723258999,
+    "target": 4152.148667366002,
+    "qty": 1,
+    "exit": 4152.148667366002,
+    "exit_ny": "2026-10-21 07:30",
+    "why": "target",
+    "pnl": 121.48
+   }
+  ],
+  "win_rate": 100.0,
+  "avg_win": 121.48,
+  "avg_loss": 0,
+  "net_after_costs": 121.48,
+  "max_drawdown": 0.0,
+  "worst_losing_streak": 0,
+  "halves": [
+   0,
+   121.48
+  ],
+  "longest_win_streak": 1
+ },
+ "MGC sweep 15m target 1R         sessions newyork": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "newyork: swept yesterday low",
+    "signal_ny": "2026-10-14 08:20",
+    "entry": 4169.1,
+    "stop": 4159.549923840756,
+    "target": 4178.650076159245,
+    "qty": 1,
+    "exit": 4159.449923840755,
+    "exit_ny": "2026-10-14 08:30",
+    "why": "stop",
+    "pnl": -98.5
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -98.5,
+  "net_after_costs": -98.5,
+  "max_drawdown": 98.5,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -98.5
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep 15m target other_side sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "newyork: swept yesterday low",
+    "signal_ny": "2026-10-14 08:20",
+    "entry": 4169.1,
+    "stop": 4159.549923840756,
+    "target": 4224.7998046875,
+    "qty": 1,
+    "exit": 4159.449923840755,
+    "exit_ny": "2026-10-14 08:30",
+    "why": "stop",
+    "pnl": -98.5
+   },
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.451723258999,
+    "target": 4174.89990234375,
+    "qty": 1,
+    "exit": 4127.351723258998,
+    "exit_ny": "2026-10-21 15:00",
+    "why": "stop",
+    "pnl": -126.48
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -112.49,
+  "net_after_costs": -224.98,
+  "max_drawdown": 224.98,
+  "worst_losing_streak": 2,
+  "halves": [
+   -98.5,
+   -126.48
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep 15m target other_side sessions london": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.451723258999,
+    "target": 4174.89990234375,
+    "qty": 1,
+    "exit": 4127.351723258998,
+    "exit_ny": "2026-10-21 15:00",
+    "why": "stop",
+    "pnl": -126.48
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -126.48,
+  "net_after_costs": -126.48,
+  "max_drawdown": 126.48,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -126.48
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep 15m target other_side sessions newyork": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "newyork: swept yesterday low",
+    "signal_ny": "2026-10-14 08:20",
+    "entry": 4169.1,
+    "stop": 4159.549923840756,
+    "target": 4224.7998046875,
+    "qty": 1,
+    "exit": 4159.449923840755,
+    "exit_ny": "2026-10-14 08:30",
+    "why": "stop",
+    "pnl": -98.5
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -98.5,
+  "net_after_costs": -98.5,
+  "max_drawdown": 98.5,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -98.5
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep  5m target 2R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.43836483551,
+    "target": 4164.523856266482,
+    "qty": 1,
+    "exit": 4127.338364835509,
+    "exit_ny": "2026-10-21 15:00",
+    "why": "stop",
+    "pnl": -126.62
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -126.62,
+  "net_after_costs": -126.62,
+  "max_drawdown": 126.62,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -126.62
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep  5m target 2R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.43836483551,
+    "target": 4164.523856266482,
+    "qty": 1,
+    "exit": 4127.338364835509,
+    "exit_ny": "2026-10-21 15:00",
+    "why": "stop",
+    "pnl": -126.62
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -126.62,
+  "net_after_costs": -126.62,
+  "max_drawdown": 126.62,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -126.62
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep  5m target 2R         sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep  5m target 1R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.43836483551,
+    "target": 4152.162025789491,
+    "qty": 1,
+    "exit": 4152.162025789491,
+    "exit_ny": "2026-10-21 07:30",
+    "why": "target",
+    "pnl": 121.62
+   }
+  ],
+  "win_rate": 100.0,
+  "avg_win": 121.62,
+  "avg_loss": 0,
+  "net_after_costs": 121.62,
+  "max_drawdown": 0.0,
+  "worst_losing_streak": 0,
+  "halves": [
+   0,
+   121.62
+  ],
+  "longest_win_streak": 1
+ },
+ "MGC sweep  5m target 1R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.43836483551,
+    "target": 4152.162025789491,
+    "qty": 1,
+    "exit": 4152.162025789491,
+    "exit_ny": "2026-10-21 07:30",
+    "why": "target",
+    "pnl": 121.62
+   }
+  ],
+  "win_rate": 100.0,
+  "avg_win": 121.62,
+  "avg_loss": 0,
+  "net_after_costs": 121.62,
+  "max_drawdown": 0.0,
+  "worst_losing_streak": 0,
+  "halves": [
+   0,
+   121.62
+  ],
+  "longest_win_streak": 1
+ },
+ "MGC sweep  5m target 1R         sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep  5m target other_side sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.43836483551,
+    "target": 4174.89990234375,
+    "qty": 1,
+    "exit": 4127.338364835509,
+    "exit_ny": "2026-10-21 15:00",
+    "why": "stop",
+    "pnl": -126.62
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -126.62,
+  "net_after_costs": -126.62,
+  "max_drawdown": 126.62,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -126.62
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep  5m target other_side sessions london": {
+  "trades": [
+   {
+    "symbol": "MGC",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-21 03:25",
+    "entry": 4139.8001953125,
+    "stop": 4127.43836483551,
+    "target": 4174.89990234375,
+    "qty": 1,
+    "exit": 4127.338364835509,
+    "exit_ny": "2026-10-21 15:00",
+    "why": "stop",
+    "pnl": -126.62
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -126.62,
+  "net_after_costs": -126.62,
+  "max_drawdown": 126.62,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -126.62
+  ],
+  "longest_win_streak": 0
+ },
+ "MGC sweep  5m target other_side sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep 15m target 2R         sessions london+newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep 15m target 2R         sessions london": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep 15m target 2R         sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep 15m target 1R         sessions london+newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep 15m target 1R         sessions london": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep 15m target 1R         sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep 15m target other_side sessions london+newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep 15m target other_side sessions london": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep 15m target other_side sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep  5m target 2R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MNQ",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 03:10",
+    "entry": 31352.75,
+    "stop": 31391.117783068155,
+    "target": 31276.01443386369,
+    "qty": 1,
+    "exit": 31391.367783068155,
+    "exit_ny": "2026-10-06 03:15",
+    "why": "stop",
+    "pnl": -79.24
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -79.24,
+  "net_after_costs": -79.24,
+  "max_drawdown": 79.24,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -79.24
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep  5m target 2R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MNQ",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 03:10",
+    "entry": 31352.75,
+    "stop": 31391.117783068155,
+    "target": 31276.01443386369,
+    "qty": 1,
+    "exit": 31391.367783068155,
+    "exit_ny": "2026-10-06 03:15",
+    "why": "stop",
+    "pnl": -79.24
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -79.24,
+  "net_after_costs": -79.24,
+  "max_drawdown": 79.24,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -79.24
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep  5m target 2R         sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep  5m target 1R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MNQ",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 03:10",
+    "entry": 31352.75,
+    "stop": 31391.117783068155,
+    "target": 31314.382216931845,
+    "qty": 1,
+    "exit": 31391.367783068155,
+    "exit_ny": "2026-10-06 03:15",
+    "why": "stop",
+    "pnl": -79.24
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -79.24,
+  "net_after_costs": -79.24,
+  "max_drawdown": 79.24,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -79.24
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep  5m target 1R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MNQ",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 03:10",
+    "entry": 31352.75,
+    "stop": 31391.117783068155,
+    "target": 31314.382216931845,
+    "qty": 1,
+    "exit": 31391.367783068155,
+    "exit_ny": "2026-10-06 03:15",
+    "why": "stop",
+    "pnl": -79.24
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -79.24,
+  "net_after_costs": -79.24,
+  "max_drawdown": 79.24,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -79.24
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep  5m target 1R         sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep  5m target other_side sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MNQ",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 03:10",
+    "entry": 31352.75,
+    "stop": 31391.117783068155,
+    "target": 30958.75,
+    "qty": 1,
+    "exit": 31391.367783068155,
+    "exit_ny": "2026-10-06 03:15",
+    "why": "stop",
+    "pnl": -79.24
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -79.24,
+  "net_after_costs": -79.24,
+  "max_drawdown": 79.24,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -79.24
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep  5m target other_side sessions london": {
+  "trades": [
+   {
+    "symbol": "MNQ",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 03:10",
+    "entry": 31352.75,
+    "stop": 31391.117783068155,
+    "target": 30958.75,
+    "qty": 1,
+    "exit": 31391.367783068155,
+    "exit_ny": "2026-10-06 03:15",
+    "why": "stop",
+    "pnl": -79.24
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -79.24,
+  "net_after_costs": -79.24,
+  "max_drawdown": 79.24,
+  "worst_losing_streak": 1,
+  "halves": [
+   0,
+   -79.24
+  ],
+  "longest_win_streak": 0
+ },
+ "MNQ sweep  5m target other_side sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep 15m target 2R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7822.7077873242615,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-15 03:45",
+    "entry": 7750.0,
+    "stop": 7728.120067872329,
+    "target": 7793.759864255342,
+    "qty": 1,
+    "exit": 7727.870067872329,
+    "exit_ny": "2026-10-15 09:30",
+    "why": "stop",
+    "pnl": -112.65
+   },
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "newyork: swept yesterday high",
+    "signal_ny": "2026-11-19 08:35",
+    "entry": 7415.0,
+    "stop": 7438.6190432480735,
+    "target": 7367.761913503853,
+    "qty": 1,
+    "exit": 7367.761913503853,
+    "exit_ny": "2026-11-19 10:15",
+    "why": "target",
+    "pnl": 234.19
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:20",
+    "entry": 7176.0,
+    "stop": 7162.54504639231,
+    "target": 7202.90990721538,
+    "qty": 1,
+    "exit": 7162.29504639231,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -70.52
+   }
+  ],
+  "win_rate": 25.0,
+  "avg_win": 234.19,
+  "avg_loss": -92.88,
+  "net_after_costs": -44.44,
+  "max_drawdown": 208.11,
+  "worst_losing_streak": 2,
+  "halves": [
+   -208.11,
+   163.67
+  ],
+  "longest_win_streak": 1
+ },
+ "MES sweep 15m target 2R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7822.7077873242615,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-15 03:45",
+    "entry": 7750.0,
+    "stop": 7728.120067872329,
+    "target": 7793.759864255342,
+    "qty": 1,
+    "exit": 7727.870067872329,
+    "exit_ny": "2026-10-15 09:30",
+    "why": "stop",
+    "pnl": -112.65
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:20",
+    "entry": 7176.0,
+    "stop": 7162.54504639231,
+    "target": 7202.90990721538,
+    "qty": 1,
+    "exit": 7162.29504639231,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -70.52
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -92.88,
+  "net_after_costs": -278.63,
+  "max_drawdown": 278.63,
+  "worst_losing_streak": 3,
+  "halves": [
+   -208.11,
+   -70.52
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep 15m target 2R         sessions newyork": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "newyork: swept yesterday high",
+    "signal_ny": "2026-11-19 08:35",
+    "entry": 7415.0,
+    "stop": 7438.6190432480735,
+    "target": 7367.761913503853,
+    "qty": 1,
+    "exit": 7367.761913503853,
+    "exit_ny": "2026-11-19 10:15",
+    "why": "target",
+    "pnl": 234.19
+   }
+  ],
+  "win_rate": 100.0,
+  "avg_win": 234.19,
+  "avg_loss": 0,
+  "net_after_costs": 234.19,
+  "max_drawdown": 0.0,
+  "worst_losing_streak": 0,
+  "halves": [
+   0,
+   234.19
+  ],
+  "longest_win_streak": 1
+ },
+ "MES sweep 15m target 1R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7831.603893662131,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-15 03:45",
+    "entry": 7750.0,
+    "stop": 7728.120067872329,
+    "target": 7771.879932127671,
+    "qty": 1,
+    "exit": 7727.870067872329,
+    "exit_ny": "2026-10-15 09:30",
+    "why": "stop",
+    "pnl": -112.65
+   },
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "newyork: swept yesterday high",
+    "signal_ny": "2026-11-19 08:35",
+    "entry": 7415.0,
+    "stop": 7438.6190432480735,
+    "target": 7391.3809567519265,
+    "qty": 1,
+    "exit": 7391.3809567519265,
+    "exit_ny": "2026-11-19 09:40",
+    "why": "target",
+    "pnl": 116.1
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:20",
+    "entry": 7176.0,
+    "stop": 7162.54504639231,
+    "target": 7189.45495360769,
+    "qty": 1,
+    "exit": 7162.29504639231,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -70.52
+   }
+  ],
+  "win_rate": 25.0,
+  "avg_win": 116.1,
+  "avg_loss": -92.88,
+  "net_after_costs": -162.53,
+  "max_drawdown": 208.11,
+  "worst_losing_streak": 2,
+  "halves": [
+   -208.11,
+   45.58
+  ],
+  "longest_win_streak": 1
+ },
+ "MES sweep 15m target 1R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7831.603893662131,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-15 03:45",
+    "entry": 7750.0,
+    "stop": 7728.120067872329,
+    "target": 7771.879932127671,
+    "qty": 1,
+    "exit": 7727.870067872329,
+    "exit_ny": "2026-10-15 09:30",
+    "why": "stop",
+    "pnl": -112.65
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:20",
+    "entry": 7176.0,
+    "stop": 7162.54504639231,
+    "target": 7189.45495360769,
+    "qty": 1,
+    "exit": 7162.29504639231,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -70.52
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -92.88,
+  "net_after_costs": -278.63,
+  "max_drawdown": 278.63,
+  "worst_losing_streak": 3,
+  "halves": [
+   -208.11,
+   -70.52
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep 15m target 1R         sessions newyork": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "newyork: swept yesterday high",
+    "signal_ny": "2026-11-19 08:35",
+    "entry": 7415.0,
+    "stop": 7438.6190432480735,
+    "target": 7391.3809567519265,
+    "qty": 1,
+    "exit": 7391.3809567519265,
+    "exit_ny": "2026-11-19 09:40",
+    "why": "target",
+    "pnl": 116.1
+   }
+  ],
+  "win_rate": 100.0,
+  "avg_win": 116.1,
+  "avg_loss": 0,
+  "net_after_costs": 116.1,
+  "max_drawdown": 0.0,
+  "worst_losing_streak": 0,
+  "halves": [
+   0,
+   116.1
+  ],
+  "longest_win_streak": 1
+ },
+ "MES sweep 15m target other_side sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7760.0,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-15 03:45",
+    "entry": 7750.0,
+    "stop": 7728.120067872329,
+    "target": 7879.75,
+    "qty": 1,
+    "exit": 7727.870067872329,
+    "exit_ny": "2026-10-15 09:30",
+    "why": "stop",
+    "pnl": -112.65
+   },
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "newyork: swept yesterday high",
+    "signal_ny": "2026-11-19 08:35",
+    "entry": 7415.0,
+    "stop": 7438.6190432480735,
+    "target": 7305.25,
+    "qty": 1,
+    "exit": 7305.25,
+    "exit_ny": "2026-11-19 10:35",
+    "why": "target",
+    "pnl": 546.75
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:20",
+    "entry": 7176.0,
+    "stop": 7162.54504639231,
+    "target": 7440.75,
+    "qty": 1,
+    "exit": 7162.29504639231,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -70.52
+   }
+  ],
+  "win_rate": 25.0,
+  "avg_win": 546.75,
+  "avg_loss": -92.88,
+  "net_after_costs": 268.12,
+  "max_drawdown": 208.11,
+  "worst_losing_streak": 2,
+  "halves": [
+   -208.11,
+   476.23
+  ],
+  "longest_win_streak": 1
+ },
+ "MES sweep 15m target other_side sessions london": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7760.0,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-10-15 03:45",
+    "entry": 7750.0,
+    "stop": 7728.120067872329,
+    "target": 7879.75,
+    "qty": 1,
+    "exit": 7727.870067872329,
+    "exit_ny": "2026-10-15 09:30",
+    "why": "stop",
+    "pnl": -112.65
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:20",
+    "entry": 7176.0,
+    "stop": 7162.54504639231,
+    "target": 7440.75,
+    "qty": 1,
+    "exit": 7162.29504639231,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -70.52
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -92.88,
+  "net_after_costs": -278.63,
+  "max_drawdown": 278.63,
+  "worst_losing_streak": 3,
+  "halves": [
+   -208.11,
+   -70.52
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep 15m target other_side sessions newyork": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "newyork: swept yesterday high",
+    "signal_ny": "2026-11-19 08:35",
+    "entry": 7415.0,
+    "stop": 7438.6190432480735,
+    "target": 7305.25,
+    "qty": 1,
+    "exit": 7305.25,
+    "exit_ny": "2026-11-19 10:35",
+    "why": "target",
+    "pnl": 546.75
+   }
+  ],
+  "win_rate": 100.0,
+  "avg_win": 546.75,
+  "avg_loss": 0,
+  "net_after_costs": 546.75,
+  "max_drawdown": 0.0,
+  "worst_losing_streak": 0,
+  "halves": [
+   0,
+   546.75
+  ],
+  "longest_win_streak": 1
+ },
+ "MES sweep  5m target 2R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7822.7077873242615,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:10",
+    "entry": 7172.75,
+    "stop": 7162.531533094039,
+    "target": 7193.186933811921,
+    "qty": 2,
+    "exit": 7162.281533094039,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -108.68
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -102.07,
+  "net_after_costs": -204.14,
+  "max_drawdown": 204.14,
+  "worst_losing_streak": 2,
+  "halves": [
+   -95.46,
+   -108.68
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep  5m target 2R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7822.7077873242615,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:10",
+    "entry": 7172.75,
+    "stop": 7162.531533094039,
+    "target": 7193.186933811921,
+    "qty": 2,
+    "exit": 7162.281533094039,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -108.68
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -102.07,
+  "net_after_costs": -204.14,
+  "max_drawdown": 204.14,
+  "worst_losing_streak": 2,
+  "halves": [
+   -95.46,
+   -108.68
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep  5m target 2R         sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep  5m target 1R         sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7831.603893662131,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:10",
+    "entry": 7172.75,
+    "stop": 7162.531533094039,
+    "target": 7182.968466905961,
+    "qty": 2,
+    "exit": 7182.968466905961,
+    "exit_ny": "2026-11-20 03:20",
+    "why": "target",
+    "pnl": 98.18
+   }
+  ],
+  "win_rate": 50.0,
+  "avg_win": 98.18,
+  "avg_loss": -95.46,
+  "net_after_costs": 2.72,
+  "max_drawdown": 95.46,
+  "worst_losing_streak": 1,
+  "halves": [
+   -95.46,
+   98.18
+  ],
+  "longest_win_streak": 1
+ },
+ "MES sweep  5m target 1R         sessions london": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7831.603893662131,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:10",
+    "entry": 7172.75,
+    "stop": 7162.531533094039,
+    "target": 7182.968466905961,
+    "qty": 2,
+    "exit": 7182.968466905961,
+    "exit_ny": "2026-11-20 03:20",
+    "why": "target",
+    "pnl": 98.18
+   }
+  ],
+  "win_rate": 50.0,
+  "avg_win": 98.18,
+  "avg_loss": -95.46,
+  "net_after_costs": 2.72,
+  "max_drawdown": 95.46,
+  "worst_losing_streak": 1,
+  "halves": [
+   -95.46,
+   98.18
+  ],
+  "longest_win_streak": 1
+ },
+ "MES sweep  5m target 1R         sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep  5m target other_side sessions london+newyork": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7760.0,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:10",
+    "entry": 7172.75,
+    "stop": 7162.531533094039,
+    "target": 7440.75,
+    "qty": 2,
+    "exit": 7162.281533094039,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -108.68
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -102.07,
+  "net_after_costs": -204.14,
+  "max_drawdown": 204.14,
+  "worst_losing_streak": 2,
+  "halves": [
+   -95.46,
+   -108.68
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep  5m target other_side sessions london": {
+  "trades": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "level": "london: swept yesterday high",
+    "signal_ny": "2026-10-06 06:05",
+    "entry": 7840.5,
+    "stop": 7849.396106337869,
+    "target": 7760.0,
+    "qty": 2,
+    "exit": 7849.646106337869,
+    "exit_ny": "2026-10-06 06:40",
+    "why": "stop",
+    "pnl": -95.46
+   },
+   {
+    "symbol": "MES",
+    "side": "long",
+    "level": "london: swept yesterday low",
+    "signal_ny": "2026-11-20 03:10",
+    "entry": 7172.75,
+    "stop": 7162.531533094039,
+    "target": 7440.75,
+    "qty": 2,
+    "exit": 7162.281533094039,
+    "exit_ny": "2026-11-20 04:00",
+    "why": "stop",
+    "pnl": -108.68
+   }
+  ],
+  "win_rate": 0.0,
+  "avg_win": 0,
+  "avg_loss": -102.07,
+  "net_after_costs": -204.14,
+  "max_drawdown": 204.14,
+  "worst_losing_streak": 2,
+  "halves": [
+   -95.46,
+   -108.68
+  ],
+  "longest_win_streak": 0
+ },
+ "MES sweep  5m target other_side sessions newyork": {
+  "trades": [],
+  "halves": [
+   0,
+   0
+  ],
+  "longest_win_streak": 0
+ }
+}

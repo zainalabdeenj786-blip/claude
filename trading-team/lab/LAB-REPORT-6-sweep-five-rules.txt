@@ -1,0 +1,41 @@
+LAB REPORT #6 - @arlo.fx "A liquidity sweep strategy for gold. Five rules." (TikTok photo post, 2026-08-11)
+Run: 2026-12-14. Verdict: SENSIBLE RULES, FAR TOO FEW TRADES TO JUDGE. Slightly positive in the bigger hourly test.
+
+HIS FIVE RULES (read from the 6 slides)
+1 Mark yesterday's high and low before London opens.
+2 Price pushes through one and CLOSES back inside = sweep. Closes outside and stays = breakout: leave it.
+3 Trade the opposite way (sweep of the high = sell, sweep of the low = buy).
+4 Confirm on the 5-minute: it breaks its own structure against the sweep. Stop above the sweep wick, with room.
+5 One sweep per session, the first one only. Take it, close the laptop.
+Not stated (tested): sweep candle timeframe, target, how much room, which sessions.
+
+OUR VERSION
+Yesterday = previous CME session. Sessions London 03:00-08:00, New York 08:00-12:00 (New York time).
+Sweep candle 15-minute or 5-minute. Structure break = 5-minute close past the last 5-minute swing point.
+Entry next candle's open. Stop = wick + 0.5 x 5-minute ATR. Targets 2R, 1R, or the other side of yesterday's range.
+$125 risk, $1.00/side fees (PLACEHOLDER) + 1 tick slippage, flat by 16:30.
+
+TEST 1 - HIS EXACT RULES, 5-MINUTE DATA, 10 WEEKS (Yahoo Finance, MGC Oct 5 - Dec 14, MNQ/MES Sep 30 - Dec 9 2026)
+Where the setups went (gold, 97 sessions):
+  32 opened already beyond yesterday's high/low (no sweep possible)
+  39 never touched either level
+  42 first touch closed outside = breakout (rule 2 says leave it)
+  16 real sweeps -> 9 then broke past the wick, ~4 never confirmed, 1 stop too wide -> 2 trades
+Gold: 2 trades. Best target 1R: +$22.98. 2R: -$224.98.
+MES: 4 trades. Best target "other side": +$268.12. 2R: -$44.44.
+MNQ: 0-1 trades (stops too wide for $125).
+A 3-hour confirmation window instead of 1 hour gave exactly the same trades.
+
+TEST 2 - SAME RULES ON HOURLY CANDLES, 2.4 YEARS (MGC 2024-07-24 to 2026-12-14), measured in R with 1 contract
+(Not his exact 5-minute confirmation - the closest larger test the free data allows.)
+  Confirm within 3h, 2R: 29 trades, 52% wins, +0.138R a trade, +3.99R total, positive in both halves
+  Confirm within 3h, 1R: 29 trades, 52% wins, +0.122R a trade, +3.55R total
+  Other side of yesterday's range: 9 trades, 89% wins, +6.30R total (tiny sample)
+  On hourly candles the stop is too wide for $125 on 1 micro gold: at your risk none of these could be taken.
+
+WHAT IT MEANS
+- The rules are the most disciplined of the videos tested, and rule 2 ("closed outside = leave it") did keep out
+  a lot of losers: 9 of 16 gold sweeps went on to break the wick.
+- The price is very few trades: about 1 a month on hourly, 2 in 10 weeks on 5-minute gold.
+- The hourly test leans positive but 29 trades in 2.4 years is far too few to call it an edge.
+- It is very close to your IFVG setup (sweep of a level, then a break against it), which has more trades.
