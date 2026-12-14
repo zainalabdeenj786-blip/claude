@@ -1,7 +1,7 @@
 //@version=6
 // IFVG Lab (backtest version of IFVG Scout) - our own testable version of the IFVG idea, in the style publicly described for DodgysDD.
 // Not his code: his scripts are invite-only. Rules come from my-rules.txt.
-// UNTESTED until it has run on your TradingView chart. Use on a 1-minute MNQ1! or MES1! chart (option c).
+// UNTESTED until it has run on your TradingView chart. Chart must show EXTENDED trading hours (ETH) so overnight and London levels exist. Use on a 1-minute MNQ1! or MES1! chart (option c).
 // Same detection logic as ifvg_scout.pine, plus simulated orders for TradingView's Strategy Tester.
 // Costs: commission is a PLACEHOLDER of $1.00 per contract per side - change it in Settings > Properties to your real Tradovate/Apex fee.
 // Slippage: 1 tick per fill. Orders fill at the next candle's open (you need time to tap Approve).
@@ -74,10 +74,16 @@ var int   bearGapBar = na
 
 if inWin and not inWin[1]
     signalsToday := 0
-    usedPDH := false, usedONH := false, usedLonH := false
-    usedPDL := false, usedONL := false, usedLonL := false
-    shortArmed := false, longArmed := false
-    bullGapBot := na, bearGapTop := na
+    usedPDH := false
+    usedONH := false
+    usedLonH := false
+    usedPDL := false
+    usedONL := false
+    usedLonL := false
+    shortArmed := false
+    longArmed := false
+    bullGapBot := na
+    bearGapTop := na
 
 // Fair value gaps (3 candles where candle 1 and candle 3 don't overlap)
 if low > high[2] and (low - high[2]) >= minGapTicks * tick
@@ -91,22 +97,34 @@ if high < low[2] and (low[2] - high) >= minGapTicks * tick
 if inWin
     string swHi = ""
     if not usedPDH and high > pdh
-        swHi := "previous day high", usedPDH := true
+        swHi := "previous day high"
+        usedPDH := true
     else if not usedONH and not na(onH) and high > onH
-        swHi := "overnight high", usedONH := true
+        swHi := "overnight high"
+        usedONH := true
     else if not usedLonH and not na(lonH) and high > lonH
-        swHi := "London high", usedLonH := true
+        swHi := "London high"
+        usedLonH := true
     if swHi != "" and not shortArmed
-        shortArmed := true, shortSweepBar := bar_index, shortExtreme := high, shortLevel := swHi
+        shortArmed := true
+        shortSweepBar := bar_index
+        shortExtreme := high
+        shortLevel := swHi
     string swLo = ""
     if not usedPDL and low < pdl
-        swLo := "previous day low", usedPDL := true
+        swLo := "previous day low"
+        usedPDL := true
     else if not usedONL and not na(onL) and low < onL
-        swLo := "overnight low", usedONL := true
+        swLo := "overnight low"
+        usedONL := true
     else if not usedLonL and not na(lonL) and low < lonL
-        swLo := "London low", usedLonL := true
+        swLo := "London low"
+        usedLonL := true
     if swLo != "" and not longArmed
-        longArmed := true, longSweepBar := bar_index, longExtreme := low, longLevel := swLo
+        longArmed := true
+        longSweepBar := bar_index
+        longExtreme := low
+        longLevel := swLo
 
 if shortArmed
     shortExtreme := math.max(shortExtreme, high)
@@ -127,13 +145,21 @@ if inWin and signalsToday < maxPerDay
     if shortArmed and not na(bullGapBot) and bullGapBar >= shortSweepBar - maxBarsAfter and close < bullGapBot
         float stp = shortExtreme + tick
         if (stp - close) / tick >= minStopTicks
-            shortSig := true, sigStop := stp, sigTarget := close - rr * (stp - close), sigLevel := shortLevel
-        shortArmed := false, bullGapBot := na
+            shortSig := true
+            sigStop := stp
+            sigTarget := close - rr * (stp - close)
+            sigLevel := shortLevel
+        shortArmed := false
+        bullGapBot := na
     if not shortSig and longArmed and not na(bearGapTop) and bearGapBar >= longSweepBar - maxBarsAfter and close > bearGapTop
         float stp = longExtreme - tick
         if (close - stp) / tick >= minStopTicks
-            longSig := true, sigStop := stp, sigTarget := close + rr * (close - stp), sigLevel := longLevel
-        longArmed := false, bearGapTop := na
+            longSig := true
+            sigStop := stp
+            sigTarget := close + rr * (close - stp)
+            sigLevel := longLevel
+        longArmed := false
+        bearGapTop := na
 if shortSig or longSig
     signalsToday += 1
 
