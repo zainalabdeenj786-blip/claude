@@ -20,7 +20,7 @@ SPEC = {"MNQ": (0.25, 0.50), "MES": (0.25, 1.25)}
 P = dict(min_gap_ticks=4, max_bars_after=10, min_stop_ticks=8, rr=2.0, max_per_day=2,
          win=(time(9, 30), time(11, 30)), on=(time(18, 0), time(9, 30)), lon=(time(3, 0), time(8, 0)),
          flatten=time(15, 45), risk=125.0, max_qty=5, commission=1.00, slip_ticks=1,
-         stop_mode="sweep")   # "sweep": 1 tick past the sweep extreme; "gap": 1 tick past the far side of the inverted gap
+         stop_mode="sweep", close_inside="none")   # close_inside: "none", "sweep_candle", "signal_candle"   # "sweep": 1 tick past the sweep extreme; "gap": 1 tick past the far side of the inverted gap
 
 
 def in_sess(t: time, s: tuple[time, time]) -> bool:
@@ -103,12 +103,16 @@ def run(symbol: str, bars: list, p=P) -> tuple[list[Trade], int]:
             for name, lvl in (("previous day high", pdh), ("overnight high", onH), ("London high", lonH)):
                 if name not in st["used"] and lvl is not None and h > lvl:
                     st["used"].add(name)
-                    if not st["sA"]: st.update(sA=True, sBar=i, sExt=h, sLvl=name)
+                    if p["close_inside"] == "sweep_candle" and c >= lvl:
+                        break                      # closed outside: a breakout, not a sweep
+                    if not st["sA"]: st.update(sA=True, sBar=i, sExt=h, sLvl=name, sPx=lvl)
                     break
             for name, lvl in (("previous day low", pdl), ("overnight low", onL), ("London low", lonL)):
                 if name not in st["used"] and lvl is not None and l < lvl:
                     st["used"].add(name)
-                    if not st["lA"]: st.update(lA=True, lBar=i, lExt=l, lLvl=name)
+                    if p["close_inside"] == "sweep_candle" and c <= lvl:
+                        break
+                    if not st["lA"]: st.update(lA=True, lBar=i, lExt=l, lLvl=name, lPx=lvl)
                     break
         if st.get("sA"):
             st["sExt"] = max(st["sExt"], h)
@@ -120,12 +124,12 @@ def run(symbol: str, bars: list, p=P) -> tuple[list[Trade], int]:
         if f_win and st and st["n"] < p["max_per_day"]:
             if st["sA"] and st["bullBot"] is not None and st["bullBar"] >= st["sBar"] - p["max_bars_after"] and c < st["bullBot"]:
                 stp = (st["bullTop"] if p["stop_mode"] == "gap" else st["sExt"]) + tick
-                if (stp - c) / tick >= p["min_stop_ticks"]:
+                if (stp - c) / tick >= p["min_stop_ticks"] and not (p["close_inside"] == "signal_candle" and c >= st["sPx"]):
                     sig = ("short", stp, c - p["rr"] * (stp - c), st["sLvl"])
                 st["sA"], st["bullBot"] = False, None
             if sig is None and st["lA"] and st["bearTop"] is not None and st["bearBar"] >= st["lBar"] - p["max_bars_after"] and c > st["bearTop"]:
                 stp = (st["bearBot"] if p["stop_mode"] == "gap" else st["lExt"]) - tick
-                if (c - stp) / tick >= p["min_stop_ticks"]:
+                if (c - stp) / tick >= p["min_stop_ticks"] and not (p["close_inside"] == "signal_candle" and c <= st["lPx"]):
                     sig = ("long", stp, c + p["rr"] * (c - stp), st["lLvl"])
                 st["lA"], st["bearTop"] = False, None
         if sig:
