@@ -1,0 +1,35 @@
+LAB REPORT #4 - @joe_tradess "simple gold breakout strategy, 75% win rate" (TikTok, posted 2026-01-28)
+Run: 2026-12-14. Verdict: FAIL - every version we tested lost money on real gold data.
+
+WHAT HE SAYS (from the video's own captions)
+Find a range (resistance above, support below) so you're not trading chop. Wait for a breakout on 30-minute candles.
+Enter in the breakout direction, stop below the breakout candle's low. First target = the highs to the left,
+then move the stop to break even and let the rest run. Claims a 75% win rate and "trades like this every single day".
+
+WHAT HE DOESN'T DEFINE (we tested choices)
+Range: the last 6 or 10 thirty-minute candles, only if its height is <= 2x or 3x the average candle size (not choppy).
+Targets: single target at 2R, or half off at 1R + stop to break even + rest to 3R (his "go break even and let it run").
+Hours: any time (except the 16:00-18:00 daily close), or London + New York only (03:00-12:00 New York time).
+Entry at the next candle's open after the breakout close. $125 risk, MGC micros, max 2 trades a day.
+Costs: $1.00 per contract per side (PLACEHOLDER) + 1 tick slippage. Stop assumed first if a candle hits both.
+
+DATA: Yahoo Finance MGC=F 5-minute candles built into 30-minute candles, Oct 5 - Dec 14 2026 (fetched 2026-12-14).
+
+RESULTS: 16 versions, 16 losers
+Best:   10-candle range, <=2x ATR, half at 1R + break even, any time: 23 trades, 52% wins, -$22.02
+Most typical: 6-candle range, <=3x ATR, 2R, any time: 97 trades, 30% wins, -$1,687.05, worst drop $2,542.02
+Highest win rate of any version: 52%. Nowhere near 75%.
+Range of results: -$22.02 to -$1,687.05.
+Bug note: the first run had a bug that moved the stop to break even too early in the 2R versions. It was found by
+checking trades against the raw candles, fixed, and re-checked: every stop exit now matches a real price touch.
+
+WHY IT LIKELY FAILS
+- Gold faked out of 30-minute ranges a lot in this period: most breakouts came back and hit the stop.
+- A stop under the breakout candle is close; normal noise takes it out.
+- The video shows one hand-picked winning example. "75% win rate" isn't shown or backed by any record.
+
+COMPARISON (same Lab, real data)
+IFVG option c (MNQ+MES, 1-minute): +$1,275.50 over 4 weeks, 16 trades
+Opening range video (MES, trend filter): +$1,639.01 over 10 weeks, 27 trades
+Opening range video (gold, best): +$827.51 over 10 weeks, 30 trades
+This video (gold, best): -$22.02 over 10 weeks, 23 trades
