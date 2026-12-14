@@ -1,0 +1,43 @@
+LAB REPORT #5 - @shadow.intel.trades "this CORRELATION method makes trading GOLD stupid simple" (TikTok, posted 2026-06-27)
+Run: 2026-12-14. Verdict: FAIL - loses money; the "near certainty" direction claim is a coin flip in the data.
+The video is an advert for a "Free Gold Signals group" (link in bio).
+
+WHAT HE SAYS (from the video's own captions)
+Gold and the dollar index (DXY) often move opposite. Add TradingView's Correlation Coefficient (gold vs DXY).
+Below zero = negatively correlated. When gold taps a key supply zone AND the dollar is holding a strong demand
+zone -> high-probability sell on gold (mirror for buys). If the dollar isn't at its zone yet, wait.
+Undefined: what a zone is, the timeframe, the stop and the target.
+
+OUR VERSION
+Correlation: last 20 closes (TradingView's default). Zone: the previous 50 candles' highest high (supply) or lowest low
+(demand); "tapped and holding" = price reaches within 0.25 ATR of it and closes back inside.
+Entry next candle's open, stop 0.25 ATR beyond the zone, target 2R or 1R, exit after 24 candles if neither.
+Four versions to see what each piece adds:
+  A gold zone only | B + correlation below zero | C his full method (+ dollar at the opposite zone) | D dollar zone + correlation only
+Results in R (1R = amount risked) after $1/side fees (PLACEHOLDER) + 1 tick slippage, micro gold.
+
+DATA: Yahoo Finance MGC=F and DX-Y.NYB (dollar index), fetched 2026-12-14.
+1-hour: 2024-07-24 to 2026-12-14 (about 2.4 years). 15-minute: 2026-10-05 to 2026-12-14.
+
+RESULTS - 1-HOUR, 2.4 YEARS (big sample)
+Version                       Target  Trades  Win rate  Avg per trade  Total
+A gold zone only                2R      993    33.7%     -0.074R      -73.4R
+B + correlation < 0             2R      746    34.9%     -0.049R      -36.8R
+C FULL METHOD                   2R      234    35.5%     -0.030R       -7.0R
+D dollar + correlation          2R      605    33.7%     -0.067R      -40.8R
+C FULL METHOD                   1R      244    46.7%     -0.110R      -26.8R
+Gold went the predicted way 4 hours later: 46-48% of the time in every version. A coin flip, not "near certainty".
+Correlation was below zero 71% of the time, so that check filters out little.
+
+RESULTS - 15-MINUTE, 10 WEEKS
+Full method C: 2R 57 trades -15.7R | 1R 59 trades -9.8R. Predicted direction right 51%.
+The only non-negative result of 16: D at 1R, +3.1R over 234 trades (+0.013R a trade), negative in the last 30%. Noise.
+
+IN DOLLARS at $125 risk (only trades whose stop fit $125 on 1 micro)
+1-hour full method 2R: +$1,466.39 over 114 sized trades. Its full 234-trade sample was still negative in R, so this
+is the small-stop subset doing better by chance, not an edge. Every other 1-hour version lost $41 to $9,202.
+
+WHAT IT MEANS
+- Selling gold at recent highs and buying at lows lost money over 2.4 years (gold trended strongly).
+- Adding his dollar check made it LESS BAD (-0.074R -> -0.030R per trade) but not profitable.
+- The headline claim fails: knowing the dollar's position did not predict gold's direction better than chance.
