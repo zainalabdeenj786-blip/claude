@@ -23,7 +23,8 @@ def bars(js):
             out.append([ts, o, h, l, c])
     return out
 
-for sym in ("MNQ=F", "MES=F"):
+import os
+for sym in os.environ.get("SYMS", "MNQ=F,MES=F").split(","):
     fetched = datetime.now(timezone.utc).isoformat()
     b5 = bars(get(sym, "5m", range="60d"))
     b1 = {}

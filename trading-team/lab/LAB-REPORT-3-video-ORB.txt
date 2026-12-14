@@ -1,0 +1,41 @@
+LAB REPORT #3 - @tradewithpat "GOLD Trading Strategy that works in 40 seconds" (TikTok, posted 2026-09-25)
+Run: 2026-12-14. Verdict: DOESN'T LOSE MONEY IN THIS WINDOW, BEST ON MES NOT GOLD, NOT PROVEN.
+
+WHAT HE SAYS (from the video's own captions)
+1. Check the trend on a higher timeframe (he doesn't say which, or how).
+2. At 9:30 am Eastern, mark the high and low of the first 15-minute candle.
+3. On the 5-minute chart, wait for a candle to CLOSE outside that range in the trend direction.
+4. Normally enter on the retest of the range. In the video he entered right away because price also closed past a recent swing.
+5. Target "demand". He never says where the stop goes.
+Claim: "18 trades in a row" won. Nothing in the video shows that record.
+
+WHAT WE HAD TO FILL IN (each tested)
+Trend: last 1-hour close before 9:30 above/below the 50-hour average, or no filter.
+Entry: retest (limit at the range edge) or close (market at the next candle).
+Stop: other side of the range, or middle of the range.
+Target: 2R or 1R. Entries until 11:30, flat by 15:45, $125 risk, max 5 micros.
+Costs: $1.00 per contract per side (PLACEHOLDER) + 1 tick slippage. Stop assumed first if a candle hits both.
+
+DATA: Yahoo Finance 5-minute candles. MGC=F Oct 5 - Dec 14 2026 (fetched 2026-12-14), MNQ=F and MES=F Sep 30 - Dec 9 2026 (fetched 2026-12-09).
+
+RESULTS (16 versions per contract; full list in orb_results.json)
+GOLD (MGC), his market: 14 of 16 versions made money, but small amounts.
+  Best: close entry, middle stop, no trend filter, 2R: 30 trades, 47% wins, +$827.51, worst drop $393.00
+  His "normal" way (retest, range stop, trend, 2R): 8 trades, +$234.00
+  Longest winning streak in ANY gold version: 8. Never close to 18.
+MNQ: the opening range is too wide for $125 risk. 0-7 trades, mostly losing. Not usable at this risk.
+MES: the trend filter helped in every version.
+  Best: close entry, middle stop, trend filter, 2R: 27 trades, 56% wins, +$1,639.01, worst drop $232.12
+  Second: retest entry, middle stop, trend filter, 2R: 26 trades, 54% wins, +$1,416.25
+
+CHECKS ON THE BEST MES VERSION
+First 70% of trades +$986.38, last 30% +$652.63 (profitable in both halves).
+2 ticks slippage + $2.00 per side fees: still +$1,569.26.
+Last entry 10:30 instead of 11:30: +$1,180.38. Target 1.5R: +$962.77, 2.5R: +$1,469.31.
+Same 4 weeks as IFVG option c (Nov 12 - Dec 9): 8 trades, +$525.88 vs IFVG option c +$1,275.50 (16 trades).
+
+HONEST VERDICT
+- On real data the idea isn't a scam: a simple opening-range breakout made money in most versions here.
+- It worked better on MES than on gold, his own market.
+- 27 trades in 10 weeks is still far below the 100-trade pass bar, and picking the best of 48 versions flatters it.
+- "18 in a row" is not believable as a normal result: at a 60% win rate, 18 straight wins has roughly a 1 in 10,000 chance at any given point. It's most likely a hand-picked stretch.
