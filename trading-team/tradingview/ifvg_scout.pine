@@ -163,7 +163,19 @@ plot(onL, "Overnight low",  color.blue, style = plot.style_stepline)
 plotshape(shortSig, "Short setup", shape.triangledown, location.abovebar, color.red, size = size.small)
 plotshape(longSig,  "Long setup",  shape.triangleup,   location.belowbar, color.green, size = size.small)
 
-// Webhook messages (create ONE alert: condition "Any alert() function call", webhook URL from the bot)
+// Phone alerts (Path 1: you place the trade yourself). Create alerts with condition "IFVG LONG" and "IFVG SHORT", "Once per bar close".
+riskUsd      = input.float(125, "Phone alert: risk per trade ($)", minval = 1)
+maxContracts = input.int(5, "Phone alert: max contracts", minval = 1)
+float sigContracts = na
+if shortSig or longSig
+    sigContracts := math.min(maxContracts, math.floor(riskUsd / (math.abs(close - sigStop) * syminfo.pointvalue)))
+plot(sigStop, "Stop", display = display.none)
+plot(sigTarget, "Target", display = display.none)
+plot(sigContracts, "Contracts", display = display.none)
+alertcondition(longSig, "IFVG LONG", 'IFVG LONG {{ticker}} | entry about {{close}} | stop {{plot("Stop")}} | target {{plot("Target")}} | contracts {{plot("Contracts")}}')
+alertcondition(shortSig, "IFVG SHORT", 'IFVG SHORT {{ticker}} | entry about {{close}} | stop {{plot("Stop")}} | target {{plot("Target")}} | contracts {{plot("Contracts")}}')
+
+// Webhook messages for the bot (Path 2 only: ONE alert with condition "Any alert() function call", webhook URL from the bot). Do NOT use this for phone alerts: it fires every minute.
 f(x) => str.tostring(x, format.mintick)
 ms = str.tostring(time_close, "#")
 if shortSig or longSig
