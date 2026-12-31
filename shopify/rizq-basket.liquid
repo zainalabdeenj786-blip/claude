@@ -4,21 +4,25 @@
 
   SETTINGS
   rb_cutoff   Hour (24h, UK time) orders must be in by to ship the same day, e.g. 14 for 2pm.
-              Leave blank to hide the countdown. Only set a time you really keep to.
+              After it passes, the countdown runs to the next dispatch day. Leave blank to hide the countdown. Only set a time you really keep to.
   rb_no_ship  Weekdays with no dispatch, plus dates such as bank holidays (YYYY-MM-DD).
-  rb_low      Show "Only X left" at this many or fewer. Uses real Shopify stock.
+  rb_free_ends  Only if free delivery will really end: UK date and time, e.g. 2027-01-10 23:59.
+              Counts down to it, then removes the free delivery message. Leave blank otherwise.
+  rb_low      Show "Only X left" at this many or fewer, using real Shopify stock. 0 = off.
 {%- endcomment -%}
 {%- liquid
   assign rb_cutoff = ''
+  assign rb_free_ends = ''
   assign rb_no_ship = 'Sat,Sun,2027-01-01,2027-03-26,2027-03-29'
-  assign rb_low = 10
+  assign rb_low = 0
   assign rb_packs = 'rizqpure-halal-collagen:1,rizqpure-halal-collagen-protein-2-pack:2,rizqpure-halal-collagen-protein-3-pack:3,rizqpure-halal-collagen-protein-6-pack:6' | split: ','
 -%}
 <style>
   .rb { max-width: 420px; margin: 0 auto; padding: 0 16px 8px; color: #17244d; font-size: 15px; line-height: 1.4; }
-  .rb > div:not(.rb-stock), .rb-low { border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; animation: rb-in .4s ease both; }
+  .rb > .rb-clock, .rb > .rb-up, .rb-low, .rb-save { border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; animation: rb-in .4s ease both; }
   .rb-clock { background: #17244d; color: #fff; text-align: center; }
   .rb-clock b { display: inline-block; font-size: 18px; font-variant-numeric: tabular-nums; color: #f0c766; }
+  .rb-clock span { display: block; }
   .rb .rb-low { background: #fdeee8; color: #a63a16; font-weight: 700; text-align: center; }
   .rb-save { background: #e8f5ec; color: #1d6b3a; font-weight: 700; text-align: center; }
   .rb-up { background: #fdf8ec; border: 2px solid #b8923c; }
@@ -42,14 +46,17 @@
   @keyframes rb-in { from { opacity: 0; transform: translateY(8px); } }
   @keyframes rb-pulse { 50% { box-shadow: 0 0 0 9px rgba(184,146,60,.28); transform: scale(1.025); } }
   @keyframes rb-shine { 60%, 100% { transform: translateX(100%); } }
-  @media (prefers-reduced-motion: reduce) { .rb > div, .rb-low, #checkout.rb-go, #checkout.rb-go::after, .rb-bar button::after { animation: none; } .rb-bar { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .rb-clock, .rb-up, .rb-low, .rb-save, #checkout.rb-go, #checkout.rb-go::after, .rb-bar button::after { animation: none; } .rb-bar { transition: none; } }
 </style>
 <div class="rb-bar" data-rb-bar><div><strong data-rb-total></strong><span data-rb-sub></span></div><button type="button">Check out</button></div>
 <script>
 (function () {
+  if (window.rizqBasket) return; // already on the page: don't run twice
+  window.rizqBasket = true;
   function start() {
   var onCart = {{ template.name | json }} === 'cart', onProduct = {{ template.name | json }} === 'product';
   var cutoff = parseInt({{ rb_cutoff | append: '' | json }}, 10), noShip = {{ rb_no_ship | json }}.split(',');
+  var endText = {{ rb_free_ends | append: '' | json }}.trim(), freeEnds = endText ? Date.parse(endText.replace(' ', 'T') + ':00Z') : NaN;
   var packs = [
     {%- for row in rb_packs -%}
       {%- assign bits = row | split: ':' -%}
@@ -95,29 +102,48 @@
   btn.textContent = 'Check out securely';
   bar.querySelector('button').addEventListener('click', function () { btn.click(); });
 
-  // Urgency goes above the items, savings above checkout, the upgrade offer below checkout.
-  var top = el('rb'), clock = el('rb-clock'), stock = el('rb-stock'), rest = el('rb'), offer = el('rb');
+  // Urgency and savings go above the items, the upgrade offer below checkout.
+  var top = el('rb'), clock = el('rb-clock'), stock = el('rb-stock'), rest = el('rb-saved'), offer = el('rb');
   clock.hidden = true;
   top.appendChild(clock);
   top.appendChild(stock);
   items.parentNode.insertBefore(top, items);
-  foot.parentNode.insertBefore(rest, foot);
+  top.appendChild(rest);
   foot.parentNode.insertBefore(offer, foot.nextSibling);
 
-  // Seconds left until today's real dispatch cut-off, in UK time. 0 = nothing to show.
-  function secondsLeft() {
-    if (isNaN(cutoff)) return 0;
+  // UK wall-clock time, held as if it were UTC so dates can be compared simply.
+  function ukNow() {
     var p = {};
-    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-    if (noShip.indexOf(p.weekday) > -1 || noShip.indexOf(p.year + '-' + p.month + '-' + p.day) > -1) return 0;
-    return Math.max(0, cutoff * 3600 - (+p.hour * 3600 + +p.minute * 60 + +p.second));
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  }
+  // Next real dispatch cut-off, skipping no-dispatch days.
+  function nextDispatch(now) {
+    if (isNaN(cutoff)) return null;
+    var midnight = now - now % 86400000;
+    for (var i = 0; i < 15; i++) {
+      var d = new Date(midnight + i * 86400000), end = +d + cutoff * 3600000;
+      var name = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()];
+      if (end <= now || noShip.indexOf(name.slice(0, 3)) > -1 || noShip.indexOf(d.toISOString().slice(0, 10)) > -1) continue;
+      return { end: end, day: i === 0 ? 'today' : i === 1 ? 'tomorrow' : 'on ' + name };
+    }
+    return null;
+  }
+  function span(ms) {
+    var s = Math.floor(ms / 1000), days = Math.floor(s / 86400), two = function (x) { return ('0' + x).slice(-2); };
+    return '<b>' + (days ? days + 'd ' : '') + Math.floor(s / 3600) % 24 + 'h ' + two(Math.floor(s / 60) % 60) + 'm ' + two(s % 60) + 's</b>';
   }
   var filled = false;
   function tick() {
-    var s = secondsLeft(), two = function (n) { return ('0' + n).slice(-2); };
-    clock.hidden = !s || !filled;
-    clock.innerHTML = 'Order within <b>' + Math.floor(s / 3600) + 'h ' + two(Math.floor(s / 60) % 60) + 'm ' + two(s % 60) + 's</b> to ship today';
+    var now = ukNow(), ending = !isNaN(freeEnds), free = !ending || freeEnds > now, n = nextDispatch(now), html = '';
+    if (ending && free) html = '<strong>FREE UK delivery</strong> ends in ' + span(freeEnds - now);
+    else {
+      if (free) html = '<strong>FREE UK delivery on this order</strong>';
+      if (n) html += '<span>Order within ' + span(n.end - now) + ' to ship ' + n.day + '</span>';
+    }
+    clock.hidden = !filled || !html;
+    if (clock.innerHTML !== html) clock.innerHTML = html;
   }
   setInterval(tick, 1000);
 
