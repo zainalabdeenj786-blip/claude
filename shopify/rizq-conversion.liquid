@@ -1,0 +1,98 @@
+{%- comment -%}
+  Conversion fixes for the product page pack selector.
+  Install: save as snippets/rizq-conversion.liquid, then add
+  {% render 'rizq-conversion' %} just before </body> in layout/theme.liquid.
+{%- endcomment -%}
+{%- if template.name == 'product' and product -%}
+{%- liquid
+  assign rc_low_stock_at = 10
+  assign rc_handles = 'rizqpure-halal-collagen,rizqpure-halal-collagen-protein-2-pack,rizqpure-halal-collagen-protein-3-pack,rizqpure-halal-collagen-protein-6-pack' | split: ','
+  assign rc_keep_default = 'rizqpure-halal-collagen'
+-%}
+<style>
+  html, body { overflow-x: clip; }
+  .rc-low { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; color: #a63a16; }
+  .bo__btn { transition: transform .15s ease; }
+  .bo__btn:active { transform: scale(.98); }
+  .bo__btn[aria-busy="true"], .rc-bar__btn[aria-busy="true"] { opacity: .7; pointer-events: none; }
+  .rc-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; color: #17244d;
+    box-shadow: 0 -4px 18px rgba(23,36,77,.14); transform: translateY(110%); visibility: hidden;
+    transition: transform .25s ease, visibility .25s; }
+  .rc-bar.is-on { transform: none; visibility: visible; }
+  .rc-bar__info { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; }
+  .rc-bar__info strong, .rc-bar__info span { display: block; }
+  .rc-bar__btn { min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: #17244d; color: #fff;
+    font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+  @media (min-width: 990px) { .rc-bar { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .rc-bar, .bo__btn { transition: none; } }
+</style>
+<div class="rc-bar" data-rc-bar>
+  <div class="rc-bar__info"><strong data-rc-name></strong><span data-rc-price></span></div>
+  <button type="button" class="rc-bar__btn" data-rc-add>Add to cart</button>
+</div>
+<script>
+(function () {
+  var pageVariant = '{{ product.selected_or_first_available_variant.id }}';
+  var keepDefault = {{ product.handle | json }} === {{ rc_keep_default | json }};
+  // Real stock only: listed when Shopify tracks it and overselling is off.
+  var low = { {%- for h in rc_handles -%}
+    {%- assign v = all_products[h].selected_or_first_available_variant -%}
+    {%- if v.inventory_management == 'shopify' and v.inventory_policy == 'deny' and v.inventory_quantity > 0 and v.inventory_quantity <= rc_low_stock_at -%}
+      "{{ v.id }}": {{ v.inventory_quantity }},
+    {%- endif -%}
+  {%- endfor -%} };
+
+  function start() {
+    var root = document.querySelector('[data-bo]');
+    var bar = document.querySelector('[data-rc-bar]');
+    if (!root || !bar) return;
+    var cards = [].slice.call(root.querySelectorAll('.bo__card'));
+    var btn = root.querySelector('.bo__btn');
+    var form = root.querySelector('[data-bo-form]');
+    if (!cards.length || !btn || !form) return;
+
+    if (!keepDefault) {
+      // A plain Event runs the theme's handler without focusing the radio, which would scroll the page.
+      cards.forEach(function (c) { if (c.dataset.id === pageVariant) c.dispatchEvent(new Event('click')); });
+    }
+
+    cards.forEach(function (c) {
+      var n = low[c.dataset.id];
+      if (!n) return;
+      var s = document.createElement('span');
+      s.className = 'rc-low';
+      s.textContent = 'Only ' + n + ' left in stock';
+      c.appendChild(s);
+    });
+
+    var name = bar.querySelector('[data-rc-name]');
+    var price = bar.querySelector('[data-rc-price]');
+    var add = bar.querySelector('[data-rc-add]');
+    function sync() {
+      var c = cards.filter(function (x) { return x.querySelector('.bo__radio').checked; })[0] || cards[0];
+      name.textContent = c.querySelector('.bo__title').firstChild.textContent.trim();
+      price.textContent = btn.querySelector('.bo__btn-price').textContent.replace('·', '').trim();
+    }
+    root.addEventListener('click', function () { setTimeout(sync, 0); });
+    root.addEventListener('change', function () { setTimeout(sync, 0); });
+    sync();
+
+    function busy(on) { [btn, add].forEach(function (b) { b.setAttribute('aria-busy', on); }); }
+    var sent = false;
+    form.addEventListener('submit', function (e) {
+      if (sent) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+      sent = true; busy(true);
+      setTimeout(function () { sent = false; busy(false); }, 8000);
+    }, true);
+    window.addEventListener('pageshow', function () { sent = false; busy(false); });
+    add.addEventListener('click', function () { btn.click(); });
+
+    new IntersectionObserver(function (en) {
+      bar.classList.toggle('is-on', !en[0].isIntersecting);
+    }).observe(btn);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+{%- endif -%}
