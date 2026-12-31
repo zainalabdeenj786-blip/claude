@@ -5,12 +5,12 @@
   SETTINGS
   rb_free_ends  When free delivery really ends (UK time) for baskets under rb_free_over. Blank = no timer.
   rb_free_over  In pence. Baskets at or above this keep free delivery.
-  rb_no_ship    Days with no dispatch: weekdays, plus bank holidays (YYYY-MM-DD).
+  rb_no_ship    Blank = dispatch every day. Otherwise list days off, e.g. Sat,Sun,2027-12-27.
 {%- endcomment -%}
 {%- liquid
   assign rb_free_ends = '2027-01-10 23:59'
   assign rb_free_over = 3000
-  assign rb_no_ship = 'Sat,Sun,2027-01-01,2027-03-26,2027-03-29,2027-05-03,2027-05-31,2027-08-30,2027-12-27,2027-12-28'
+  assign rb_no_ship = ''
   assign rb_packs = 'rizqpure-halal-collagen:1,rizqpure-halal-collagen-protein-2-pack:2,rizqpure-halal-collagen-protein-3-pack:3,rizqpure-halal-collagen-protein-6-pack:6' | split: ','
 -%}
 <style>
