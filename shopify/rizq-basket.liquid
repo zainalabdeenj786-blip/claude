@@ -3,29 +3,22 @@
   Install: theme editor > Footer > Add section > Custom Liquid, and paste all of this in.
 
   SETTINGS
-  rb_cutoff   Hour (24h, UK time) orders must be in by to ship the same day, e.g. 14 for 2pm.
-              After it passes, the countdown runs to the next dispatch day. Leave blank to hide the countdown. Only set a time you really keep to.
-  rb_no_ship  Weekdays with no dispatch, plus dates such as bank holidays (YYYY-MM-DD).
-  rb_free_ends  Only if free delivery will really end: UK date and time, e.g. 2027-01-10 23:59.
-              Counts down on baskets under rb_free_over, then removes the message from them. Leave blank otherwise.
-  rb_free_over  In pence. Baskets at or above this keep free delivery after the end date.
-  rb_low      Show "Only X left" at this many or fewer, using real Shopify stock. 0 = off.
+  rb_free_ends  When free delivery really ends (UK time) for baskets under rb_free_over. Blank = no timer.
+  rb_free_over  In pence. Baskets at or above this keep free delivery.
+  rb_no_ship    Days with no dispatch: weekdays, plus bank holidays (YYYY-MM-DD).
 {%- endcomment -%}
 {%- liquid
-  assign rb_cutoff = ''
   assign rb_free_ends = '2027-01-10 23:59'
   assign rb_free_over = 3000
-  assign rb_no_ship = 'Sat,Sun,2027-01-01,2027-03-26,2027-03-29'
-  assign rb_low = 0
+  assign rb_no_ship = 'Sat,Sun,2027-01-01,2027-03-26,2027-03-29,2027-05-03,2027-05-31,2027-08-30,2027-12-27,2027-12-28'
   assign rb_packs = 'rizqpure-halal-collagen:1,rizqpure-halal-collagen-protein-2-pack:2,rizqpure-halal-collagen-protein-3-pack:3,rizqpure-halal-collagen-protein-6-pack:6' | split: ','
 -%}
 <style>
   .rb { max-width: 420px; margin: 0 auto; padding: 0 16px 8px; color: #17244d; font-size: 15px; line-height: 1.4; }
-  .rb > .rb-clock, .rb > .rb-up, .rb-low, .rb-save { border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; animation: rb-in .4s ease both; }
+  .rb > .rb-clock, .rb > .rb-up, .rb-save { border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; animation: rb-in .4s ease both; }
   .rb-clock { background: #17244d; color: #fff; text-align: center; }
   .rb-clock b { display: inline-block; font-size: 18px; font-variant-numeric: tabular-nums; color: #f0c766; }
   .rb-clock span { display: block; }
-  .rb .rb-low { background: #fdeee8; color: #a63a16; font-weight: 700; text-align: center; }
   .rb-save { background: #e8f5ec; color: #1d6b3a; font-weight: 700; text-align: center; }
   .rb-up { background: #fdf8ec; border: 2px solid #b8923c; }
   .rb-up strong, .rb-up span { display: block; }
@@ -48,7 +41,7 @@
   @keyframes rb-in { from { opacity: 0; transform: translateY(8px); } }
   @keyframes rb-pulse { 50% { box-shadow: 0 0 0 9px rgba(184,146,60,.28); transform: scale(1.025); } }
   @keyframes rb-shine { 60%, 100% { transform: translateX(100%); } }
-  @media (prefers-reduced-motion: reduce) { .rb-clock, .rb-up, .rb-low, .rb-save, #checkout.rb-go, #checkout.rb-go::after, .rb-bar button::after { animation: none; } .rb-bar { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .rb-clock, .rb-up, .rb-save, #checkout.rb-go, #checkout.rb-go::after, .rb-bar button::after { animation: none; } .rb-bar { transition: none; } }
 </style>
 <div class="rb-bar" data-rb-bar><div><strong data-rb-total></strong><span data-rb-sub></span></div><button type="button">Check out</button></div>
 <script>
@@ -57,16 +50,14 @@
   window.rizqBasket = true;
   function start() {
   var onCart = {{ template.name | json }} === 'cart', onProduct = {{ template.name | json }} === 'product';
-  var cutoff = parseInt({{ rb_cutoff | append: '' | json }}, 10), noShip = {{ rb_no_ship | json }}.split(',');
+  var noShip = {{ rb_no_ship | json }}.split(',');
   var endText = {{ rb_free_ends | append: '' | json }}.trim(), freeEnds = endText ? Date.parse(endText.replace(' ', 'T') + ':00Z') : NaN;
   var packs = [
     {%- for row in rb_packs -%}
       {%- assign bits = row | split: ':' -%}
       {%- assign v = all_products[bits[0]].selected_or_first_available_variant -%}
       {%- if v -%}
-      { id: {{ v.id }}, n: {{ bits[1] }}, price: {{ v.price }}, ok: {{ v.available | json }}, left:
-        {%- if v.inventory_management == 'shopify' and v.inventory_policy == 'deny' and v.inventory_quantity > 0 and v.inventory_quantity <= rb_low -%}
-          {{ v.inventory_quantity }}{%- else -%}0{%- endif -%} },
+      { id: {{ v.id }}, n: {{ bits[1] }}, price: {{ v.price }}, ok: {{ v.available | json }} },
       {%- endif -%}
     {%- endfor -%}
   ];
@@ -105,10 +96,9 @@
   bar.querySelector('button').addEventListener('click', function () { btn.click(); });
 
   // Urgency and savings go above the items, the upgrade offer below checkout.
-  var top = el('rb'), clock = el('rb-clock'), stock = el('rb-stock'), rest = el('rb-saved'), offer = el('rb');
+  var top = el('rb'), clock = el('rb-clock'), rest = el('rb-saved'), offer = el('rb');
   clock.hidden = true;
   top.appendChild(clock);
-  top.appendChild(stock);
   items.parentNode.insertBefore(top, items);
   top.appendChild(rest);
   foot.parentNode.insertBefore(offer, foot.nextSibling);
@@ -120,17 +110,14 @@
       hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
     return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
   }
-  // Next real dispatch cut-off, skipping no-dispatch days.
-  function nextDispatch(now) {
-    if (isNaN(cutoff)) return null;
-    var midnight = now - now % 86400000;
-    for (var i = 0; i < 15; i++) {
-      var d = new Date(midnight + i * 86400000), end = +d + cutoff * 3600000;
+  // Within 24 hours, moved on past any day with no dispatch.
+  function shipBy(now) {
+    for (var i = 1; i < 15; i++) {
+      var d = new Date(now + i * 86400000), h = d.getUTCHours();
       var name = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()];
-      if (end <= now || noShip.indexOf(name.slice(0, 3)) > -1 || noShip.indexOf(d.toISOString().slice(0, 10)) > -1) continue;
-      return { end: end, day: i === 0 ? 'today' : i === 1 ? 'tomorrow' : 'on ' + name };
+      if (noShip.indexOf(name.slice(0, 3)) > -1 || noShip.indexOf(d.toISOString().slice(0, 10)) > -1) continue;
+      return '<b>' + (h % 12 || 12) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + (h < 12 ? 'am' : 'pm') + '</b> ' + (i === 1 ? 'tomorrow' : 'on ' + name);
     }
-    return null;
   }
   function span(ms) {
     var s = Math.floor(ms / 1000), days = Math.floor(s / 86400), two = function (x) { return ('0' + x).slice(-2); };
@@ -138,14 +125,10 @@
   }
   var filled = false, total = 0;
   function tick() {
-    var now = ukNow(), ending = !isNaN(freeEnds) && total < {{ rb_free_over }}, free = !ending || freeEnds > now, n = nextDispatch(now), html = '';
-    if (ending && free) html = '<strong>FREE UK delivery</strong> ends in ' + span(freeEnds - now);
-    else {
-      if (free) html = '<strong>FREE UK delivery on this order</strong>';
-      if (n) html += '<span>Order within ' + span(n.end - now) + ' to ship ' + n.day + '</span>';
-    }
-    var h = new Date(now).getUTCHours(), m = ('0' + new Date(now).getUTCMinutes()).slice(-2);
-    if (!n) html += '<span>Order now and we ship it by <b>' + (h % 12 || 12) + ':' + m + (h < 12 ? 'am' : 'pm') + '</b> tomorrow</span>';
+    var now = ukNow(), ending = !isNaN(freeEnds) && total < {{ rb_free_over }}, html = '';
+    if (!ending) html = '<strong>FREE UK delivery on this order</strong>';
+    else if (freeEnds > now) html = '<strong>FREE UK delivery</strong> ends in ' + span(freeEnds - now);
+    html += '<span>Order now and we ship it by ' + shipBy(now) + '</span>';
     clock.hidden = !filled;
     if (clock.innerHTML !== html) clock.innerHTML = html;
   }
@@ -155,7 +138,7 @@
     filled = cart.item_count > 0;
     total = cart.total_price;
     tick();
-    rest.textContent = offer.textContent = stock.textContent = '';
+    rest.textContent = offer.textContent = '';
     setBar(cart);
     if (!filled) { bar.classList.remove('is-on'); return; }
     var single = packs.filter(function (p) { return p.n === 1; })[0], saved = 0;
@@ -163,7 +146,6 @@
       var p = pack(i.variant_id);
       if (!p) return;
       if (single) saved += Math.max(0, single.price * p.n * i.quantity - i.final_line_price);
-      if (p.left) stock.appendChild(el('rb-low', 'Only ' + p.left + ' left: ' + (p.n === 1 ? 'single pouch' : p.n + '-pack')));
     });
     if (saved) rest.appendChild(el('rb-save', "You're saving " + money(saved) + ' vs single pouches'));
 
