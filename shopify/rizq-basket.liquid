@@ -1,7 +1,6 @@
 {%- comment -%}
   Basket page: urgency, savings, one-tap upgrade, animated checkout button.
-  Install: save as snippets/rizq-basket.liquid, then add
-  {% render 'rizq-basket' %} just before </body> in layout/theme.liquid.
+  Install: theme editor > Footer > Add section > Custom Liquid, and paste all of this in.
 
   SETTINGS
   rb_cutoff   Hour (24h, UK time) orders must be in by to ship the same day, e.g. 14 for 2pm.
@@ -48,6 +47,7 @@
 <div class="rb-bar" data-rb-bar><div><strong data-rb-total></strong><span data-rb-sub></span></div><button type="button">Check out</button></div>
 <script>
 (function () {
+  function start() {
   var onCart = {{ template.name | json }} === 'cart', onProduct = {{ template.name | json }} === 'product';
   var cutoff = parseInt({{ rb_cutoff | append: '' | json }}, 10), noShip = {{ rb_no_ship | json }}.split(',');
   var packs = [
@@ -168,5 +168,7 @@
 
   var title = document.title;
   document.addEventListener('visibilitychange', function () { document.title = document.hidden && filled ? 'Your basket is waiting' : title; });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
