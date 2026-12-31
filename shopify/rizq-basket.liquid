@@ -144,7 +144,9 @@
       if (free) html = '<strong>FREE UK delivery on this order</strong>';
       if (n) html += '<span>Order within ' + span(n.end - now) + ' to ship ' + n.day + '</span>';
     }
-    clock.hidden = !filled || !html;
+    var h = new Date(now).getUTCHours(), m = ('0' + new Date(now).getUTCMinutes()).slice(-2);
+    if (!n) html += '<span>Order now and we ship it by <b>' + (h % 12 || 12) + ':' + m + (h < 12 ? 'am' : 'pm') + '</b> tomorrow</span>';
+    clock.hidden = !filled;
     if (clock.innerHTML !== html) clock.innerHTML = html;
   }
   setInterval(tick, 1000);
