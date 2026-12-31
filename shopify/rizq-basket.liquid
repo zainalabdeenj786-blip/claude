@@ -7,12 +7,14 @@
               After it passes, the countdown runs to the next dispatch day. Leave blank to hide the countdown. Only set a time you really keep to.
   rb_no_ship  Weekdays with no dispatch, plus dates such as bank holidays (YYYY-MM-DD).
   rb_free_ends  Only if free delivery will really end: UK date and time, e.g. 2027-01-10 23:59.
-              Counts down to it, then removes the free delivery message. Leave blank otherwise.
+              Counts down on baskets under rb_free_over, then removes the message from them. Leave blank otherwise.
+  rb_free_over  In pence. Baskets at or above this keep free delivery after the end date.
   rb_low      Show "Only X left" at this many or fewer, using real Shopify stock. 0 = off.
 {%- endcomment -%}
 {%- liquid
   assign rb_cutoff = ''
-  assign rb_free_ends = ''
+  assign rb_free_ends = '2027-01-10 23:59'
+  assign rb_free_over = 3000
   assign rb_no_ship = 'Sat,Sun,2027-01-01,2027-03-26,2027-03-29'
   assign rb_low = 0
   assign rb_packs = 'rizqpure-halal-collagen:1,rizqpure-halal-collagen-protein-2-pack:2,rizqpure-halal-collagen-protein-3-pack:3,rizqpure-halal-collagen-protein-6-pack:6' | split: ','
@@ -134,9 +136,9 @@
     var s = Math.floor(ms / 1000), days = Math.floor(s / 86400), two = function (x) { return ('0' + x).slice(-2); };
     return '<b>' + (days ? days + 'd ' : '') + Math.floor(s / 3600) % 24 + 'h ' + two(Math.floor(s / 60) % 60) + 'm ' + two(s % 60) + 's</b>';
   }
-  var filled = false;
+  var filled = false, total = 0;
   function tick() {
-    var now = ukNow(), ending = !isNaN(freeEnds), free = !ending || freeEnds > now, n = nextDispatch(now), html = '';
+    var now = ukNow(), ending = !isNaN(freeEnds) && total < {{ rb_free_over }}, free = !ending || freeEnds > now, n = nextDispatch(now), html = '';
     if (ending && free) html = '<strong>FREE UK delivery</strong> ends in ' + span(freeEnds - now);
     else {
       if (free) html = '<strong>FREE UK delivery on this order</strong>';
@@ -149,6 +151,7 @@
 
   function render(cart) {
     filled = cart.item_count > 0;
+    total = cart.total_price;
     tick();
     rest.textContent = offer.textContent = stock.textContent = '';
     setBar(cart);
